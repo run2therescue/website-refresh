@@ -37,6 +37,12 @@ function PrivacyPage() {
       h: "7. Changes to This Policy",
       body: ["We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page."],
     },
+    {
+      // Linkable as /privacy#sms (for text-message opt-in forms).
+      id: "sms",
+      h: "8. Run 2 the Rescue SMS Terms & Conditions",
+      body: ["The following sets forth Run 2 the Rescue’s SMS Privacy Policy and explains how we protect your information. By opting in to text messages from Run 2 the Rescue, you agree to receive recurring text messages at the mobile number you have provided. The frequency of messages will vary and data rates may apply. You can always Opt out of text messages by responding STOP to any message you receive. We do not share, sell or in any way disclose any of your contact information, including your telephone number, with any third party."],
+    },
   ];
   return (
     <>
@@ -56,7 +62,7 @@ function PrivacyPage() {
       <section className="section-light" style={{ padding: "64px 0 96px" }}>
         <div className="wrap" style={{ maxWidth: 720 }}>
           {sections.map((s, i) => (
-            <div key={i} className="reveal" style={{ marginBottom: 36 }}>
+            <div key={i} id={s.id} className="reveal" style={{ marginBottom: 36, scrollMarginTop: 120 }}>
               <h2 className="display" style={{ fontSize: "clamp(20px, 2.4vw, 28px)", margin: "0 0 12px", color: "var(--ink)" }}>
                 {s.h}
               </h2>
@@ -74,7 +80,7 @@ function PrivacyPage() {
           ))}
           <div className="reveal" style={{ marginBottom: 8 }}>
             <h2 className="display" style={{ fontSize: "clamp(20px, 2.4vw, 28px)", margin: "0 0 12px", color: "var(--ink)" }}>
-              8. Contact Us
+              9. Contact Us
             </h2>
             <p style={{ fontSize: 15, lineHeight: 1.7, color: "var(--ink-2)", margin: 0 }}>
               If you have any questions about this Privacy Policy, please reach out through our{" "}
