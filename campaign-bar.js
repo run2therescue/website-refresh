@@ -1,4 +1,4 @@
-/* Site-wide campaign bar — currently "Beethoven Needs Brain Surgery".
+/* Site-wide campaign bar — Giving Tuesday until midnight Pacific Dec 1, then Beethoven.
  * ---------------------------------------------------------------------------
  * WHY IT LOADS FROM analytics.js: analytics.js is the one script every page on
  * the site already includes, so loading this file from there puts the bar on
@@ -9,7 +9,12 @@
  * or rotating — and people stop reading the bar at all. If a second dog needs
  * help, he goes in the UrgentDogs section (urgent-dogs.jsx), not up here.
  *
- * TO SWITCH TO A NEW CAMPAIGN: edit CAMPAIGN below, and ALWAYS change `id` at
+ * CAMPAIGNS is a list: the bar shows the first entry whose `until` (ISO time)
+ * hasn't passed, so a dated appeal like Giving Tuesday can sit on top and the
+ * bar falls back to the next one by itself when it ends. Keep one undated
+ * entry last.
+ *
+ * TO SWITCH TO A NEW CAMPAIGN: edit CAMPAIGNS below, and ALWAYS change `id` at
  * the same time. The id is what remembers a dismissal, so a new id shows the
  * bar again to everyone who closed the previous one — which is what you want
  * when the message has genuinely changed.
@@ -25,13 +30,29 @@
  * the `dog` parameter, so bar clicks are separable from the other placements.
  */
 (function () {
-  var CAMPAIGN = {
-    id: "beethoven",
-    text: "Beethoven is 8 months old, blind and deaf from a head injury. He needs brain surgery.",
-    cta: "Help Save Beethoven",
-    url: "https://www.zeffy.com/en-US/donation-form/help-save-beethoven?utm_source=r2tr_site&utm_medium=banner&utm_campaign=beethoven&utm_content=beethoven-banner",
-    hideDays: 7,
-  };
+  var CAMPAIGNS = [
+    {
+      id: "givingtuesday2026",
+      text: "Today is Giving Tuesday. Help us intercept dog meat trucks and care for the dogs we save.",
+      cta: "Give today",
+      url: "https://www.zeffy.com/en-US/donation-form/giving-tuesday-support-run-2-the-rescues-mission-in-saving-dogs-from-the-dog-meat-trade?utm_source=r2tr_site&utm_medium=banner&utm_campaign=givingtuesday&utm_content=givingtuesday-banner",
+      hideDays: 1,
+      until: "2026-12-02T08:00:00Z", // midnight Pacific
+    },
+    {
+      id: "beethoven",
+      text: "Beethoven is 8 months old, blind and deaf from a head injury. He needs brain surgery.",
+      cta: "Help Save Beethoven",
+      url: "https://www.zeffy.com/en-US/donation-form/help-save-beethoven?utm_source=r2tr_site&utm_medium=banner&utm_campaign=beethoven&utm_content=beethoven-banner",
+      hideDays: 7,
+    },
+  ];
+  var CAMPAIGN = null;
+  for (var ci = 0; ci < CAMPAIGNS.length; ci++) {
+    var u = CAMPAIGNS[ci].until;
+    if (!u || Date.now() < Date.parse(u)) { CAMPAIGN = CAMPAIGNS[ci]; break; }
+  }
+  if (!CAMPAIGN) return;
 
   var KEY = "r2r_campaign_hidden_" + CAMPAIGN.id;
 
