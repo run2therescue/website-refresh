@@ -30,6 +30,8 @@
 const API = "https://api.zeffy.com/api/v1";
 
 const CAMPAIGNS = {
+  givingtuesday: { slug: "giving-tuesday-support-run-2-the-rescues-mission-in-saving-dogs-from-the-dog-meat-trade",
+                   id: "1a9dc032-eb93-400e-a12f-c3c47c738ab9" },
   beethoven: { slug: "help-save-beethoven", id: "8fe1bcdb-bb3e-477a-8148-fdca4edda2ce" },
   mickey:    { slug: "helpsave-mickey",     id: "e6433ee0-d7de-46ce-b2c1-a60283dce753" },
 };
