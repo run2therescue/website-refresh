@@ -27,6 +27,11 @@
 <link rel="preload" href="assets/fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
 <link rel="stylesheet" href="styles.css?v=21" />
 <link rel="stylesheet" href="adopt.css?v=7" />
+<style>
+  /* "Different isn't bad" follows the dog listings, and both were lavender, so
+     they ran together. A white band with a hairline on top separates them. */
+  .dd-band > section { background: var(--paper) !important; border-top: 1px solid var(--lav-200); }
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -125,7 +130,7 @@ function App() {
       <AdoptDirectory />
       {/* Below the listings on purpose: shown first, it made the rescue read as
           special-needs only. Lead with the dogs; celebrate differences after. */}
-      <DifferentDogsS />
+      <div className="dd-band"><DifferentDogsS /></div>
       <AdoptProcess />
       <AdoptFAQ />
       <AdoptShareQR />
