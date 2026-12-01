@@ -122,8 +122,10 @@ function App() {
       <ScrollProgressS />
       <NavS active="adopt" />
       <AdoptHero variant={tweaks.hero} />
-      <DifferentDogsS />
       <AdoptDirectory />
+      {/* Below the listings on purpose: shown first, it made the rescue read as
+          special-needs only. Lead with the dogs; celebrate differences after. */}
+      <DifferentDogsS />
       <AdoptProcess />
       <AdoptFAQ />
       <AdoptShareQR />
