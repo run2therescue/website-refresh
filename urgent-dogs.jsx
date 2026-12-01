@@ -12,7 +12,7 @@
  *
  * Optional per-card fields: `until` (ISO time; the card hides itself after it),
  * `fit: "contain"` + `photoBg` (for poster-style images with words on them),
- * `lead` (bold text before the goal line when there is no goal), `reaches`
+ * `lead` (short urgency note, e.g. "Ends tonight", shown after the bar total), `reaches`
  * ("him", "her", "the dogs"). `goal: null` means no static goal: if one is set
  * on the Zeffy form, the live bar appears by itself.
  *
@@ -58,7 +58,7 @@ const DOGS = [
     photoBg: "#13261d",
     headline: "Today is Giving Tuesday",
     body: "Your gift today helps us intercept dog meat trucks, feed and shelter the dogs at our sanctuary in China, and get them ready for adoption and foster homes. Give any amount, or sponsor a small dog for $65 a month or a larger dog for $85.",
-    goal: null,
+    goal: 10000, // site-side goal; a goal set on the Zeffy form overrides it
     lead: "Ends tonight",
     reaches: "the dogs",
     cta: "Give today",
@@ -136,7 +136,7 @@ function UrgentBar({ dog, raised, goal, met, pending }) {
       <div className="udogs-progress-label">
         {pending
           ? <span><b>{urgentMoney(goal)} goal</b></span>
-          : <span><b>{urgentMoney(raised)} raised</b>{met ? " · Goal met" : " of " + urgentMoney(goal)}</span>}
+          : <span><b>{urgentMoney(raised)} raised</b>{met ? " · Goal met" : " of " + urgentMoney(goal)}{!met && dog.lead ? " · " + dog.lead : ""}</span>}
         {!met && !pending && <span className="udogs-progress-pct">{pct}%</span>}
       </div>
       <div className="udogs-track" role="progressbar" aria-label={dog.name + " fund progress"}
