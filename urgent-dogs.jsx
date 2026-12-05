@@ -47,24 +47,19 @@
 
 const DOGS = [
   {
-    id: "givingtuesday",
-    name: "Giving Tuesday",
-    url: "https://www.zeffy.com/en-US/donation-form/giving-tuesday-support-run-2-the-rescues-mission-in-saving-dogs-from-the-dog-meat-trade",
-    photo: "https://res.cloudinary.com/hxn9dbuhd/image/upload/f_jpg,c_limit,w_1000,q_auto/v1796082639/organizations/2/1/0/2/210276f5-bea9-43f5-88d4-7b17e935a6ca/7564dbae-33c3-44f5-bdda-322602ede471.png",
-    alt: "Giving Tuesday: a golden retriever in a cage beside the same dog safe on the grass. Help them heal. Sponsor a survivor.",
-    // The image is a square poster with words on it, so show all of it on a
-    // matching dark green instead of cropping the text off.
+    id: "urgentcare",
+    name: "Urgent medical care",
+    url: "https://www.zeffy.com/en-US/donation-form/help-provide-urgent-medical-care-and-shelter",
+    photo: "https://res.cloudinary.com/hxn9dbuhd/image/upload/f_jpg,c_limit,w_1000,q_auto/v1796399481/organizations/2/1/0/2/210276f5-bea9-43f5-88d4-7b17e935a6ca/137b7494-d53f-418a-a415-c15ce22b2f0f.png",
+    alt: "Dogs rescued from being sold to a research lab, now in Run 2 The Rescue's care",
+    // Zeffy banner, may carry words on it: show all of it rather than crop.
     fit: "contain",
-    photoBg: "#13261d",
-    headline: "Today is Giving Tuesday",
-    body: "Your gift today helps us intercept dog meat trucks, feed and shelter the dogs at our sanctuary in China, and get them ready for adoption and foster homes. Give any amount, or sponsor a small dog for $65 a month or a larger dog for $85.",
+    photoBg: "#1a1025",
+    headline: "These dogs were about to be sold to a lab",
+    body: "We got them out just before the sale. Many have untreated infections, malnutrition and pain. Your gift pays for their emergency vet care, medications, tests and treatment.",
     goal: 10000, // site-side goal; a goal set on the Zeffy form overrides it
-    lead: "Ends tonight",
-    reaches: "the dogs",
-    cta: "Give today",
-    // Card disappears on its own at midnight Pacific, so no US visitor sees
-    // "today" after Giving Tuesday is over. Remove the entry afterwards.
-    until: "2026-12-02T08:00:00Z",
+    reaches: "their medical care",
+    cta: "Help them heal",
   },
   {
     id: "beethoven",
