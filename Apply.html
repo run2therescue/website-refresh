@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="assets/r2r-logo.png?v=3" />
+<link rel="apple-touch-icon" href="assets/r2r-logo.png?v=3" />
+<title>Apply to Adopt · Run 2 The Rescue</title>
+<meta name="description" content="Apply to adopt a dog rescued from the East Asia dog meat trade. Applications go straight to the Run 2 The Rescue adoption team." />
+<link rel="canonical" href="https://run2therescue.org/adopt/apply" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#1a1025" />
+<script defer src="analytics.js?v=3"></script>
+<link rel="stylesheet" href="fonts.css?v=1" />
+<link rel="preload" href="assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="preload" href="assets/fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="stylesheet" href="styles.css?v=21" />
+<!-- Warm the connection to the application while the page boots. -->
+<link rel="preconnect" href="https://new.shelterluv.com" />
+<style>
+  .apply-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .apply-steps li { background: oklch(0.26 0.05 310 / 0.6); border: 1px solid var(--line-dark); border-radius: 16px; padding: 16px 18px; font-size: 14px; line-height: 1.55; color: var(--on-dark-2); }
+  .apply-steps b { display: block; color: #fff; font-weight: 600; margin-bottom: 4px; }
+  .apply-dogname { background: var(--purple-400); color: #1a1025; padding: 1px 8px; border-radius: 6px; font-weight: 700; }
+  .apply-frame { width: 100%; height: 1500px; border: 0; display: block; background: #fff; border-radius: 18px; box-shadow: 0 10px 40px oklch(0.2 0.05 310 / 0.12); }
+  @media (max-width: 760px) {
+    .apply-steps { grid-template-columns: 1fr; }
+    .apply-frame { height: 1900px; border-radius: 12px; }
+  }
+</style>
+</head>
+<body data-palette="plum">
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="shared.jsx?v=23"></script>
+
+<script type="text/babel">
+/* Adoption application page — /adopt/apply?dog=<Name>
+ *
+ * The form itself is Shelterluv's (embedded below), so every application lands
+ * directly in Shelterluv's queue: nothing is stored on this site. Shelterluv's
+ * form already runs Google reCAPTCHA, which is the spam filter.
+ *
+ * Shelterluv's "Which animals are you interested in?" field is free text and
+ * can't be pre-filled from outside, so the page shows the dog's name and asks
+ * the applicant to type it there.
+ *
+ * TO CHANGE THE APPLICATION: edit it in Shelterluv (Configuration >
+ * Applications > Application Builder). Nothing here needs to change. */
+const APPLICATION_URL = "https://new.shelterluv.com/matchme/adopt/RTTR/Dog";
+
+function dogFromUrl() {
+  try {
+    const d = new URLSearchParams(window.location.search).get("dog") || "";
+    // Names only: letters, spaces, hyphens, apostrophes, periods. 40 chars max.
+    const clean = d.replace(/[^\p{L}\p{N} '\-.]/gu, "").trim().slice(0, 40);
+    return clean || null;
+  } catch (e) { return null; }
+}
+
+function ApplyPage() {
+  const dog = dogFromUrl();
+  React.useEffect(() => {
+    if (window.track) window.track("adopt_application_view", { dog: dog || "none" });
+  }, []);
+  return (
+    <>
+      <header className="section-dark" style={{ padding: "96px 0 48px" }}>
+        <div className="wrap" style={{ maxWidth: 900 }}>
+          <a href="/adopt" style={{ color: "var(--purple-400)", fontSize: 14, fontWeight: 600, textDecoration: "none" }}>← Back to all dogs</a>
+          <h1 className="display" style={{ fontSize: "clamp(36px, 5.5vw, 64px)", margin: "14px 0 12px", color: "#fff", lineHeight: 1.02 }}>
+            {dog ? <>Apply to adopt {dog}</> : <>Apply to adopt</>}
+          </h1>
+          <p style={{ color: "var(--on-dark-2)", fontSize: 16, lineHeight: 1.6, margin: 0, maxWidth: 620 }}>
+            The application takes about 10 minutes and goes straight to our adoption team.
+          </p>
+          <ol className="apply-steps">
+            <li><b>1. Fill it out below</b>Contact details first, then your home and experience.</li>
+            <li>
+              <b>2. Name your dog</b>
+              {dog
+                ? <>Under “Which animals are you interested in?”, type <span className="apply-dogname">{dog}</span>.</>
+                : <>Under “Which animals are you interested in?”, type the name of the dog you’d like to meet.</>}
+            </li>
+            <li><b>3. We reach out</b>Our team reviews every application and contacts you about next steps.</li>
+          </ol>
+        </div>
+      </header>
+
+      <section className="section-light" style={{ padding: "40px 0 80px" }}>
+        <div className="wrap" style={{ maxWidth: 900 }}>
+          <iframe className="apply-frame" src={APPLICATION_URL} title={dog ? `Adoption application for ${dog}` : "Adoption application"} loading="eager" />
+          <p style={{ textAlign: "center", fontSize: 13, color: "var(--ink-3)", margin: "18px 0 0" }}>
+            Form not loading? <a href={APPLICATION_URL} target="_blank" rel="noopener noreferrer" style={{ color: "var(--purple-600)", fontWeight: 600 }}>Open the application in a new tab</a>.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function App() {
+  useRevealS();
+  return (
+    <>
+      <ScrollProgressS />
+      <NavS active="adopt" />
+      <ApplyPage />
+      <FooterS />
+    </>
+  );
+}
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
