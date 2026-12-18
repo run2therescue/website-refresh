@@ -43,6 +43,18 @@ function PrivacyPage() {
       h: "8. Run 2 the Rescue SMS Terms & Conditions",
       body: ["The following sets forth Run 2 the Rescue’s SMS Privacy Policy and explains how we protect your information. By opting in to text messages from Run 2 the Rescue, you agree to receive recurring text messages at the mobile number you have provided. The frequency of messages will vary and data rates may apply. You can always Opt out of text messages by responding STOP to any message you receive. We do not share, sell or in any way disclose any of your contact information, including your telephone number, with any third party."],
     },
+    {
+      // Linkable as /privacy#sms-terms. This is the "Terms" link carriers look
+      // for when they approve a texting program, so keep every line below.
+      id: "sms-terms",
+      h: "9. SMS Program Terms",
+      body: [
+        "Run 2 the Rescue runs two optional text message programs. Rescue Updates: rescue news, urgent animal alerts and event reminders. Fundraising: donation appeals and campaign updates. You choose each program separately when you opt in, and you can join one without the other.",
+        "Message frequency varies. Message and data rates may apply. Consent to receive text messages is not a condition of any donation, purchase or adoption.",
+        "To stop receiving messages, reply STOP to any message. To get help, reply HELP or email info@run2therescue.org.",
+        "Carriers are not liable for delayed or undelivered messages. Your mobile number and opt-in information are handled as described in section 8 above and are never shared, sold or disclosed to third parties.",
+      ],
+    },
   ];
   return (
     <>
@@ -80,7 +92,7 @@ function PrivacyPage() {
           ))}
           <div className="reveal" style={{ marginBottom: 8 }}>
             <h2 className="display" style={{ fontSize: "clamp(20px, 2.4vw, 28px)", margin: "0 0 12px", color: "var(--ink)" }}>
-              9. Contact Us
+              10. Contact Us
             </h2>
             <p style={{ fontSize: 15, lineHeight: 1.7, color: "var(--ink-2)", margin: 0 }}>
               If you have any questions about this Privacy Policy, please reach out through our{" "}
