@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" type="image/png" href="assets/r2r-logo.png?v=3" />
-<link rel="apple-touch-icon" href="assets/r2r-logo.png?v=3" />
+<!-- This page is served at /adopt/apply, so relative asset paths in shared.jsx
+     (nav logo, images) would resolve under /adopt/. Anchor them to the root. -->
+<base href="/" />
+<link rel="icon" type="image/png" href="/assets/r2r-logo.png?v=3" />
+<link rel="apple-touch-icon" href="/assets/r2r-logo.png?v=3" />
 <title>Apply to Adopt · Run 2 The Rescue</title>
 <meta name="description" content="Apply to adopt a dog rescued from the East Asia dog meat trade. Applications go straight to the Run 2 The Rescue adoption team." />
 <link rel="canonical" href="https://run2therescue.org/adopt/apply" />
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#1a1025" />
-<script defer src="analytics.js?v=3"></script>
-<link rel="stylesheet" href="fonts.css?v=1" />
-<link rel="preload" href="assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-<link rel="preload" href="assets/fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-<link rel="stylesheet" href="styles.css?v=21" />
+<script defer src="/analytics.js?v=3"></script>
+<link rel="stylesheet" href="/fonts.css?v=1" />
+<link rel="preload" href="/assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="preload" href="/assets/fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="stylesheet" href="/styles.css?v=21" />
 <!-- Warm the connection to the application while the page boots. -->
 <link rel="preconnect" href="https://new.shelterluv.com" />
 <style>
@@ -35,7 +38,7 @@
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
-<script type="text/babel" src="shared.jsx?v=23"></script>
+<script type="text/babel" src="/shared.jsx?v=23"></script>
 
 <script type="text/babel">
 /* Adoption application page — /adopt/apply?dog=<Name>
