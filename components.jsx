@@ -45,6 +45,14 @@ async function submitForm(fields, formName) {
   }
 }
 
+/* Newsletter sign-up: straight into Zeffy (signup.js -> /api/subscribe). If that
+   fails, email the address to info@ as before, so no sign-up is ever lost. */
+async function subscribeEmail(email, placement) {
+  if (window.r2rSubscribe && await window.r2rSubscribe(email, placement)) return true;
+  const r = await submitForm({ email: email, source: placement, note: "Not added to Zeffy automatically. Please add by hand." }, "Newsletter");
+  return !!r.ok;
+}
+
 /* Image dictionary. Real R2R photography where available, Unsplash stock fallback elsewhere. */
 const IMG = {
   hero: "assets/survivors-hero-crop.webp",
@@ -352,6 +360,72 @@ function LoveReveal() {
   );
 }
 
+/* One email box, nothing else. The email is saved the moment they press the
+   button; only then do we offer texts, so nobody faces a row of empty fields.
+   Name and phone live in Zeffy's own form, which records the SMS consent. */
+function HeroSignup() {
+  const [email, setEmail] = useState("");
+  const [step, setStep] = useState("email"); // email | sending | error | texts | done
+  const submit = async (e) => {
+    e.preventDefault();
+    const value = email.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) return;
+    setStep("sending");
+    setStep(await subscribeEmail(value, "homepage_hero") ? "texts" : "error");
+  };
+  const small = { margin: "10px 0 0", fontSize: 13, color: "var(--on-dark-2)" };
+  return (
+    <div className="hero-signup" aria-live="polite">
+      <style>{`
+        .hero-signup { max-width: 480px; min-height: 104px; }
+        #hero-email { font-family: inherit; }
+        #hero-email::placeholder { color: rgba(255,255,255,0.82); opacity: 1; }
+        /* Wide screens: sit beside the buttons, so it's on screen without scrolling. */
+        .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-bottom: 44px; }
+        @media (min-width: 960px) {
+          .hero-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: end; gap: 48px; }
+          .hero-actions .hero-signup { width: 100%; min-height: 118px; }
+        }
+      `}</style>
+      {step === "texts" || step === "done" ? (
+        <>
+          <p style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 600, color: "#fff" }}>
+            {step === "texts" ? "You're on the list. Want urgent alerts by text too?" : "You're on the list. Thank you!"}
+          </p>
+          {step === "texts" && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button type="button" className="btn btn-accent" onClick={() => { setStep("done"); window.r2rOpenSms && window.r2rOpenSms("homepage_hero"); }}>Yes, text me</button>
+              <button type="button" className="btn btn-outline-light" onClick={() => { setStep("done"); window.r2rSkipSms && window.r2rSkipSms(); }}>No thanks</button>
+            </div>
+          )}
+        </>
+      ) : (
+        <form onSubmit={submit}>
+          <Botcheck />
+          <label htmlFor="hero-email" style={{ display: "block", margin: "0 0 10px", fontSize: 15, fontWeight: 600, color: "#fff" }}>
+            Follow the rescues by email
+          </label>
+          <div style={{ display: "flex", gap: 8 }}>
+            <input id="hero-email" type="email" required autoComplete="email" placeholder="Email address"
+              value={email} onChange={(e) => setEmail(e.target.value)}
+              style={{
+                flex: "1 1 auto", minWidth: 0, height: 46, padding: "0 18px", borderRadius: 999,
+                border: "1px solid rgba(255,255,255,0.45)", background: "rgba(255,255,255,0.14)",
+                color: "#fff", fontSize: 16,
+              }} />
+            <button type="submit" className="btn btn-light" style={{ height: 46, flex: "none" }} disabled={step === "sending"}>
+              {step === "sending" ? "Saving..." : "Sign up"}
+            </button>
+          </div>
+          <p style={small}>
+            {step === "error" ? "That didn't go through. Please try again." : "Rescue stories and urgent alerts. Unsubscribe anytime."}
+          </p>
+        </form>
+      )}
+    </div>
+  );
+}
+
 function HeroCentered({ onDonate }) {
   return (
     <header style={{ position: "relative", paddingTop: 32, paddingBottom: 56, overflow: "hidden" }}>
@@ -374,15 +448,20 @@ function HeroCentered({ onDonate }) {
         }}>
           Give Hope.<br />Change a Life.<br />Heal with <LoveReveal />
         </h1>
+        <div className="hero-actions">
+        <div>
         <p style={{
           maxWidth: 460, margin: "0 0 28px", fontSize: 17, lineHeight: 1.5,
           color: "var(--on-dark-2)",
         }}>
           Rescuing dogs from the dog meat trade in East Asia and giving them a second chance at life.
         </p>
-        <div style={{ display: "flex", gap: 12, justifyContent: "flex-start", flexWrap: "wrap", marginBottom: 48 }}>
+        <div style={{ display: "flex", gap: 12, justifyContent: "flex-start", flexWrap: "wrap" }}>
           <a href="#survivors" className="btn btn-accent">Meet Our Survivors</a>
           <Magnetic><button className="btn btn-outline-light" onClick={onDonate}>Donate Now</button></Magnetic>
+        </div>
+        </div>
+        <HeroSignup />
         </div>
 
         <div className="stat-row" style={{
