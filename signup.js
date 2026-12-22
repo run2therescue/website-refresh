@@ -8,9 +8,9 @@
  *     Opens Zeffy's own SMS opt-in form. Phone numbers must go through that
  *     form: it is what records the ticked consent boxes.
  *
- * THE POP-UP: a small card slides in once a visitor has scrolled halfway. It
- * shows once per visitor and never on the pages in QUIET. The full form only
- * loads if they say yes.
+ * THE POP-UP: a small card slides in WAIT milliseconds after a page opens. It
+ * comes back on every page until the visitor closes it or opens the form, then
+ * stays away for good. The full form only loads if they say yes.
  *
  * TO TURN THE POP-UP OFF: set AUTO to false.
  * TO CHANGE THE FORM OR ITS CONSENT WORDING: edit it in Zeffy.
@@ -18,11 +18,13 @@
 (function () {
   var AUTO = true;
   var FORM = "https://www.zeffy.com/embed/newsletter-form/sign-up-for-our-newsletter-5029";
-  var KEY = "r2r_sms_prompt_seen";
-  var QUIET = /^\/(donate|adopt\/apply|privacy|apply)(\.html)?\/?$/i;
+  var TERMS = "/privacy#sms";
+  var WAIT = 3000;
+  var KEY = "r2r_sms_prompt_closed";
 
   function track(name, data) { try { if (window.track) window.track(name, data); } catch (e) {} }
   function seen() { try { return !!window.localStorage.getItem(KEY); } catch (e) { return false; } }
+  // Remembers that this visitor closed the card, so it stays away.
   function remember() { try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
 
   window.r2rSubscribe = function (email, placement) {
@@ -63,8 +65,11 @@
       "#r2r-sms-box{animation:r2r-sms-in .35s cubic-bezier(0.2,0.8,0.3,1) both;position:relative;width:min(560px,100%);height:min(700px,calc(100vh - 32px));height:min(700px,calc(100dvh - 32px));background:#d2adf3;color:#1a1025;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}" +
       "#r2r-sms-box .r2r-sms-bar{flex:none;height:48px}" +
       "#r2r-sms-box iframe{flex:1;width:100%;border:0;background:#d2adf3}" +
+      "#r2r-sms-box .r2r-sms-foot{flex:none;margin:0;padding:12px 20px 14px;text-align:center;font-family:var(--font-ui,'Inter Tight',system-ui,sans-serif);font-size:14px;line-height:1.4;border-top:1px solid rgba(26,16,37,.16)}" +
+      "#r2r-sms-box .r2r-sms-foot a{color:#422b5b;font-weight:600;text-decoration:underline;text-underline-offset:3px}#r2r-sms-box .r2r-sms-foot a:hover{color:#1a1025}#r2r-sms-box .r2r-sms-foot a:focus-visible{outline:2px solid #1a1025;outline-offset:3px;border-radius:4px}" +
       "@keyframes r2r-sms-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
-      "@media (max-width:640px){#r2r-sms-card{right:16px;bottom:16px}}" +
+      // Phones: compact, since it stays until closed.
+      "@media (max-width:640px){#r2r-sms-card{right:12px;left:12px;bottom:12px;width:auto;padding:12px 14px}#r2r-sms-card .r2r-sms-top{gap:12px;margin:0 32px 8px 0}#r2r-sms-card img{width:44px;height:44px}#r2r-sms-card h2{font-size:17px}#r2r-sms-card p{display:none}.r2r-sms-x{top:4px;right:4px}}" +
       "@media (prefers-reduced-motion:reduce){#r2r-sms-card,#r2r-sms-box{animation:none}}";
     document.head.appendChild(s);
   }
@@ -102,7 +107,13 @@
     bar.appendChild(x);
     var f = document.createElement("iframe");
     f.src = FORM; f.title = "Text alert sign-up form";
-    box.appendChild(bar); box.appendChild(f); wrap.appendChild(box);
+    // Zeffy's form can only show the policy address as plain text, so the
+    // clickable version lives here, right under it.
+    var foot = document.createElement("p"); foot.className = "r2r-sms-foot";
+    var a = document.createElement("a");
+    a.href = TERMS; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Read our text message terms and privacy policy";
+    foot.appendChild(a);
+    box.appendChild(bar); box.appendChild(f); box.appendChild(foot); wrap.appendChild(box);
     wrap.addEventListener("click", function (e) { if (e.target === wrap) close(); });
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -111,13 +122,14 @@
   };
 
   function showCard() {
-    styles(); remember();
+    if (document.getElementById("r2r-sms-card")) return;
+    styles();
     track("sms_prompt_view", { page: location.pathname });
     var c = document.createElement("aside"); c.id = "r2r-sms-card";
     c.setAttribute("aria-label", "Text alerts");
     var h = document.createElement("h2"); h.textContent = "Get a text when a dog needs help";
     var p = document.createElement("p"); p.textContent = "Rescue news and urgent alerts. Reply STOP anytime.";
-    function dismiss() { track("sms_prompt_dismiss", {}); closeCard(); }
+    function dismiss() { track("sms_prompt_dismiss", {}); remember(); closeCard(); }
     c.appendChild(button("r2r-sms-x", "\u00d7", "Close", dismiss));
     var top = document.createElement("div"); top.className = "r2r-sms-top";
     var img = document.createElement("img"); img.src = "/assets/kronk-after-snow.jpg"; img.alt = ""; // Kronk; decorative
@@ -129,16 +141,15 @@
   }
 
   // The deploy-time snapshot must not bake the card into the page.
-  if (!AUTO || navigator.webdriver === true || QUIET.test(location.pathname) || seen()) return;
-  function onScroll() {
-    var room = document.documentElement.scrollHeight - window.innerHeight;
-    if (room < 400 || window.scrollY / room < 0.5) return;
-    if (seen()) { window.removeEventListener("scroll", onScroll); return; }
+  if (!AUTO || navigator.webdriver === true || seen()) return;
+  function tryShow() {
+    if (seen()) return;
     // Wait if something else is open (a dog's profile, the menu) or being typed in.
-    if (document.body.style.overflow === "hidden") return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) return;
-    window.removeEventListener("scroll", onScroll);
+    if (document.body.style.overflow === "hidden" || document.getElementById("r2r-sms-dialog") ||
+        /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test((document.activeElement || {}).tagName || "")) {
+      setTimeout(tryShow, 1500); return;
+    }
     showCard();
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
+  setTimeout(tryShow, WAIT);
 })();
