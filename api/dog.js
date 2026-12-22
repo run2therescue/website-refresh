@@ -24,7 +24,9 @@ const DEFAULT_IMAGE = "https://run2therescue.org/assets/og-image.png";
 const OLD_TITLE = "Adopt a Rescue Dog \u00b7 Survivors of the Dog Meat Trade \u00b7 Run 2 The Rescue";
 const OLD_DESC = "Meet adoptable dogs rescued from the East Asia dog meat trade, medically cleared and ready for loving homes. Browse current survivors and start an adoption application today.";
 const OLD_CANON = "https://run2therescue.org/adopt";
-const ROOT_MARK = '<div id="root"></div>';
+// Opening tag only: the deploy-time prerender fills #root with content, so
+// matching the empty <div id="root"></div> would never succeed in production.
+const ROOT_MARK = '<div id="root"';
 
 function slugify(name) {
   return String(name || "")
@@ -131,10 +133,10 @@ module.exports = async (req, res) => {
     },
   };
   const inject =
-    `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` +
+    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` +
     `<script>window.__R2R_DEEPLINK_SLUG__ = ${JSON.stringify(slug)};</script>\n` +
     ROOT_MARK;
-  html = html.replace(ROOT_MARK, inject);
+  html = html.replace(ROOT_MARK, () => inject);
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
