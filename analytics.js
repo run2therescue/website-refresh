@@ -146,4 +146,10 @@
   campaign.src = "/campaign-bar.js?v=1";
   campaign.defer = true;
   document.head.appendChild(campaign);
+
+  // Newsletter sign-ups and the SMS opt-in pop-up (see signup.js).
+  var signup = document.createElement("script");
+  signup.src = "/signup.js?v=1";
+  signup.defer = true;
+  document.head.appendChild(signup);
 })();
