@@ -62,6 +62,8 @@ function normalize(a) {
   const description = cleanText(a.Description);
   return {
     id: String(a["Internal-ID"] || a.ID || ""),
+    // The ID shown in Shelterluv (RTTR-A-3). Application links need this one.
+    applyId: /^\d+$/.test(String(a.ID || "")) ? "RTTR-A-" + a.ID : "",
     name: String(a.Name || "Unnamed").trim(),
     type: a.Type || "",
     breed: breed,
