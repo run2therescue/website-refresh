@@ -21,14 +21,45 @@
 <!-- Warm the connection to the application while the page boots. -->
 <link rel="preconnect" href="https://new.shelterluv.com" />
 <style>
-  .apply-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
-  .apply-steps li { background: oklch(0.26 0.05 310 / 0.6); border: 1px solid var(--line-dark); border-radius: 16px; padding: 16px 18px; font-size: 14px; line-height: 1.55; color: var(--on-dark-2); }
-  .apply-steps b { display: block; color: #fff; font-weight: 600; margin-bottom: 4px; }
-  .apply-dogname { background: var(--purple-400); color: #1a1025; padding: 1px 8px; border-radius: 6px; font-weight: 700; }
-  .apply-frame { width: 100%; height: 1500px; border: 0; display: block; background: #fff; border-radius: 18px; box-shadow: 0 10px 40px oklch(0.2 0.05 310 / 0.12); }
-  @media (max-width: 760px) {
-    .apply-steps { grid-template-columns: 1fr; }
-    .apply-frame { height: 1900px; border-radius: 12px; }
+  .ap-hero { padding: 84px 0 44px; }
+  .ap-hero h1 { font-size: clamp(38px, 5.5vw, 68px); margin: 14px 0 12px; color: #fff; line-height: 1.02; text-wrap: balance; }
+  .ap-hero p { color: var(--on-dark-2); font-size: 17px; line-height: 1.55; margin: 0; max-width: 560px; }
+  .ap-back { color: var(--purple-400); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .ap-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .ap-grid { display: grid; grid-template-columns: minmax(0, 648px); justify-content: center; gap: 24px; }
+  .ap-dog { display: flex; gap: 16px; align-items: center; }
+  .ap-photo { flex: none; width: 84px; height: 84px; border-radius: 18px; overflow: hidden; background: var(--lav-200); }
+  .ap-dog h2 { font-size: 24px; margin: 0 0 4px; color: var(--ink); line-height: 1.1; overflow-wrap: anywhere; }
+  .ap-dog p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .ap-next { display: none; }
+
+  /* Shelterluv's page, framed so only the form itself shows. Its logo bar, side
+     borders and footer sit outside this panel. The numbers are measured from
+     their layout: see FRAME in the script below. */
+  .ap-panel { position: relative; overflow: hidden; isolation: isolate; height: min(calc(100vh - 120px), 880px); height: min(calc(100dvh - 120px), 880px); min-height: 420px;
+    background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px var(--line-light), 0 24px 60px -28px oklch(0.3 0.08 305 / 0.45); scroll-margin-top: 104px; }
+  .ap-view { position: absolute; inset: 0; overflow: hidden; scroll-behavior: auto; }
+  .ap-view iframe { display: block; border: 0; max-width: none; background: #fff; filter: saturate(1.9); }
+  /* Shifts every hue in the frame to our purple, so Shelterluv's teal becomes
+     the brand color. Black, white and gray are untouched. */
+  .ap-panel::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--purple-600); mix-blend-mode: hue; }
+  /* Hints that the form keeps going. */
+  .ap-panel::after { content: ""; position: absolute; z-index: 2; inset: auto 0 0; height: 26px; pointer-events: none; background: linear-gradient(transparent, rgba(255,255,255,0.95)); }
+  .ap-fine { font-size: 13px; line-height: 1.55; color: var(--ink-3); margin: 16px 4px 0; }
+  .ap-fine a { color: var(--purple-600); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 759px) {
+    .ap-hero { padding: 48px 0 32px; }
+    .ap-panel { border-radius: 16px; height: calc(100vh - 104px); height: calc(100dvh - 104px); scroll-margin-top: 88px; }
+  }
+  @media (min-width: 1040px) {
+    .ap-grid { grid-template-columns: 250px 648px; gap: 56px; align-items: start; }
+    .ap-side { position: sticky; top: 132px; }
+    .ap-dog { display: block; }
+    .ap-photo { width: 100%; height: auto; aspect-ratio: 1; border-radius: 20px; margin-bottom: 18px; }
+    .ap-dog h2 { font-size: 30px; }
+    .ap-next { display: block; margin: 20px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line-light); font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+    .ap-next a { color: var(--purple-600); }
   }
 </style>
 </head>
@@ -41,64 +72,143 @@
 <script type="text/babel" src="/shared.jsx?v=23"></script>
 
 <script type="text/babel">
-/* Adoption application page — /adopt/apply?dog=<Name>
+/* Adoption application page: /adopt/apply?dog=<Name>&id=<Shelterluv ID>
  *
- * The form itself is Shelterluv's (embedded below), so every application lands
- * directly in Shelterluv's queue: nothing is stored on this site. Shelterluv's
- * form already runs Google reCAPTCHA, which is the spam filter.
+ * The form is Shelterluv's own, framed below, so every application lands in
+ * Shelterluv and nothing is stored on this site. Their form runs Google
+ * reCAPTCHA, which is the spam filter.
  *
- * Shelterluv's "Which animals are you interested in?" field is free text and
- * can't be pre-filled from outside, so the page shows the dog's name and asks
- * the applicant to type it there.
+ * With an id (like RTTR-A-3) the application is tied to that dog and the
+ * "Which animals are you interested in?" question disappears. Without one the
+ * general dog application loads.
  *
- * TO CHANGE THE APPLICATION: edit it in Shelterluv (Configuration >
- * Applications > Application Builder). Nothing here needs to change. */
-const APPLICATION_URL = "https://new.shelterluv.com/matchme/adopt/RTTR/Dog";
+ * TO CHANGE THE QUESTIONS: Shelterluv > Configuration > Applications >
+ * Application Builder. Nothing here needs to change.
+ *
+ * IF THE FORM EVER LOOKS CUT OFF, Shelterluv changed their page layout: set
+ * PLAIN to true to show their page whole, then re-measure FRAME. */
+const PLAIN = false;
+const FORM_BASE = "https://new.shelterluv.com/matchme/adopt/";
+const FORM_GENERAL = "RTTR/Dog";
+/* Measured from Shelterluv's page. top: height of what sits above the form;
+   bottom: their footer. Wide frames (900px and up) use a shorter header. */
+const FRAME = {
+  wide:   { frame: 960, card: 650, top: 220, bottom: 133 },
+  narrow: { side: 17, top: 165, bottom: 164 },
+};
 
-function dogFromUrl() {
+function paramsFromUrl() {
   try {
-    const d = new URLSearchParams(window.location.search).get("dog") || "";
+    const q = new URLSearchParams(window.location.search);
     // Names only: letters, spaces, hyphens, apostrophes, periods. 40 chars max.
-    const clean = d.replace(/[^\p{L}\p{N} '\-.]/gu, "").trim().slice(0, 40);
-    return clean || null;
-  } catch (e) { return null; }
+    const dog = (q.get("dog") || "").replace(/[^\p{L}\p{N} '\-.]/gu, "").trim().slice(0, 40);
+    const id = q.get("id") || "";
+    return { dog: dog || null, id: /^RTTR-A-\d{1,6}$/.test(id) ? id : null };
+  } catch (e) { return { dog: null, id: null }; }
+}
+
+function scrollbarWidth() {
+  const d = document.createElement("div");
+  d.style.cssText = "position:absolute;top:-99px;width:50px;height:50px;overflow:scroll";
+  document.body.appendChild(d);
+  const w = d.offsetWidth - d.clientWidth;
+  d.remove();
+  return w;
+}
+
+function FormPanel({ src, title }) {
+  const view = React.useRef(null);
+  const [box, setBox] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const bar = scrollbarWidth();
+    const place = () => {
+      const w = view.current.clientWidth;
+      const f = FRAME.wide, n = FRAME.narrow;
+      setBox(w >= f.card - 2
+        ? { width: f.frame, left: -((f.frame - bar - f.card) / 2 + 1) + (w - (f.card - 2)) / 2, top: f.top, bottom: f.bottom }
+        : { width: w + n.side * 2 + bar, left: -n.side, top: n.top, bottom: n.bottom });
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(view.current);
+    return () => ro.disconnect();
+  }, []);
+  /* Rest position: scrolled just past Shelterluv's logo bar. If someone tabs to
+     a field in the hidden strip above or below, the browser scrolls it into
+     view by itself. Go back to rest shortly after; typing brings it back. */
+  React.useLayoutEffect(() => {
+    const v = view.current;
+    if (!box || PLAIN) return;
+    let timer = 0;
+    const rest = () => { v.scrollTop = box.top; v.scrollLeft = 0; };
+    const onScroll = () => {
+      clearTimeout(timer);
+      if (Math.abs(v.scrollTop - box.top) > 1 || v.scrollLeft) timer = setTimeout(rest, 6000);
+    };
+    rest();
+    v.addEventListener("scroll", onScroll);
+    return () => { clearTimeout(timer); v.removeEventListener("scroll", onScroll); };
+  }, [box]);
+  return (
+    <div className="ap-panel" id="application">
+      <div className="ap-view" ref={view}>
+        {PLAIN
+          ? <iframe src={src} title={title} style={{ width: "100%", height: "100%" }} />
+          : box && <iframe src={src} title={title} style={{ width: box.width, marginLeft: box.left, height: `calc(100% + ${box.top + box.bottom}px)` }} />}
+      </div>
+    </div>
+  );
 }
 
 function ApplyPage() {
-  const dog = dogFromUrl();
+  const { dog, id } = React.useMemo(paramsFromUrl, []);
+  const { animals } = useAnimalsS();
+  const match = animals.find((a) => id && a.applyId === id)
+    || animals.find((a) => dog && a.name.toLowerCase() === dog.toLowerCase());
+  const src = FORM_BASE + (id || FORM_GENERAL);
   React.useEffect(() => {
     if (window.track) window.track("adopt_application_view", { dog: dog || "none" });
   }, []);
   return (
     <>
-      <header className="section-dark" style={{ padding: "96px 0 48px" }}>
-        <div className="wrap" style={{ maxWidth: 900 }}>
-          <a href="/adopt" style={{ color: "var(--purple-400)", fontSize: 14, fontWeight: 600, textDecoration: "none" }}>← Back to all dogs</a>
-          <h1 className="display" style={{ fontSize: "clamp(36px, 5.5vw, 64px)", margin: "14px 0 12px", color: "#fff", lineHeight: 1.02 }}>
-            {dog ? <>Apply to adopt {dog}</> : <>Apply to adopt</>}
-          </h1>
-          <p style={{ color: "var(--on-dark-2)", fontSize: 16, lineHeight: 1.6, margin: 0, maxWidth: 620 }}>
-            The application takes about 10 minutes and goes straight to our adoption team.
-          </p>
-          <ol className="apply-steps">
-            <li><b>1. Fill it out below</b>Contact details first, then your home and experience.</li>
-            <li>
-              <b>2. Name your dog</b>
-              {dog
-                ? <>Under “Which animals are you interested in?”, type <span className="apply-dogname">{dog}</span>.</>
-                : <>Under “Which animals are you interested in?”, type the name of the dog you’d like to meet.</>}
-            </li>
-            <li><b>3. We reach out</b>Our team reviews every application and contacts you about next steps.</li>
-          </ol>
+      <header className="section-dark ap-hero">
+        <div className="wrap" style={{ maxWidth: 1018 }}>
+          <a href="/adopt" className="ap-back">← Back to all dogs</a>
+          <h1 className="display">{dog ? <>Apply to adopt {dog}</> : <>Apply to adopt</>}</h1>
+          <p>It takes about 10 minutes, in two short parts. Your answers go straight to our adoption team.</p>
         </div>
       </header>
 
-      <section className="section-light" style={{ padding: "40px 0 80px" }}>
-        <div className="wrap" style={{ maxWidth: 900 }}>
-          <iframe className="apply-frame" src={APPLICATION_URL} title={dog ? `Adoption application for ${dog}` : "Adoption application"} loading="eager" />
-          <p style={{ textAlign: "center", fontSize: 13, color: "var(--ink-3)", margin: "18px 0 0" }}>
-            Form not loading? <a href={APPLICATION_URL} target="_blank" rel="noopener noreferrer" style={{ color: "var(--purple-600)", fontWeight: 600 }}>Open the application in a new tab</a>.
-          </p>
+      <section className="section-light" style={{ padding: "36px 0 72px" }}>
+        <div className="wrap ap-grid" style={{ maxWidth: 1018 }}>
+          <aside className="ap-side">
+            {dog && (
+              <div className="ap-dog">
+                <div className="ap-photo">{match && match.cover && <ImgS src={match.cover} alt={dog} imgWidth={640} loading="eager" />}</div>
+                <div>
+                  <h2 className="display">{dog}</h2>
+                  {match && <p>{[match.breed, match.ageText].filter(Boolean).join(", ")}</p>}
+                </div>
+              </div>
+            )}
+            {!id && (
+              <p style={{ margin: dog ? "14px 0 0" : 0, fontSize: 14, lineHeight: 1.55, color: "var(--ink-2)" }}>
+                {dog
+                  ? <>When the form asks which animals you’re interested in, type <b>{dog}</b>.</>
+                  : <>When the form asks which animals you’re interested in, type the name of the dog you’d like to meet.</>}
+              </p>
+            )}
+            <p className="ap-next">
+              We read every application and contact you about next steps. Applying doesn’t reserve a dog, and there’s no obligation. Questions? <a href="mailto:info@run2therescue.org">Email us</a>.
+            </p>
+          </aside>
+          <div>
+            <FormPanel src={src} title={dog ? `Adoption application for ${dog}` : "Adoption application"} />
+            {/* Google asks for this line wherever its reCAPTCHA badge isn't visible. */}
+            <p className="ap-fine">
+              Our applications run on Shelterluv (<a href="https://www.shelterluv.com/privacy" target="_blank" rel="noopener noreferrer">privacy</a>, <a href="https://www.shelterluv.com/terms_and_conditions" target="_blank" rel="noopener noreferrer">terms</a>). This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply. Trouble with the form? <a href={src} target="_blank" rel="noopener noreferrer">Open it in a new tab</a>.
+            </p>
+          </div>
         </div>
       </section>
     </>
