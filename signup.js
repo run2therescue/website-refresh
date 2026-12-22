@@ -1,0 +1,136 @@
+/* Sign-ups: newsletter emails and the SMS opt-in pop-up.
+ * ---------------------------------------------------------------------------
+ * Loaded on every page by analytics.js. Plain JavaScript on purpose.
+ *
+ * window.r2rSubscribe(email, placement) -> Promise<boolean>
+ *     Adds an email to Zeffy through /api/subscribe.
+ * window.r2rOpenSms(placement)
+ *     Opens Zeffy's own SMS opt-in form. Phone numbers must go through that
+ *     form: it is what records the ticked consent boxes.
+ *
+ * THE POP-UP: a small card slides in once a visitor has scrolled halfway. It
+ * shows once per visitor and never on the pages in QUIET. The full form only
+ * loads if they say yes.
+ *
+ * TO TURN THE POP-UP OFF: set AUTO to false.
+ * TO CHANGE THE FORM OR ITS CONSENT WORDING: edit it in Zeffy.
+ */
+(function () {
+  var AUTO = true;
+  var FORM = "https://www.zeffy.com/embed/newsletter-form/sign-up-for-our-newsletter-5029";
+  var KEY = "r2r_sms_prompt_seen";
+  var QUIET = /^\/(donate|adopt\/apply|privacy|apply)(\.html)?\/?$/i;
+
+  function track(name, data) { try { if (window.track) window.track(name, data); } catch (e) {} }
+  function seen() { try { return !!window.localStorage.getItem(KEY); } catch (e) { return false; } }
+  function remember() { try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
+
+  window.r2rSubscribe = function (email, placement) {
+    var trap = document.querySelectorAll('input[name="botcheck"]'), bot = "";
+    for (var i = 0; i < trap.length; i++) bot += trap[i].value || "";
+    return fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, botcheck: bot }),
+    }).then(function (r) {
+      if (r.ok) track("newsletter_signup", { placement: placement });
+      return r.ok;
+    }).catch(function () { return false; });
+  };
+
+  // They already said no to texts elsewhere on the page: don't ask again.
+  window.r2rSkipSms = function () { remember(); closeCard(); };
+
+  function styles() {
+    if (document.getElementById("r2r-sms-css")) return;
+    var s = document.createElement("style");
+    s.id = "r2r-sms-css";
+    s.textContent =
+      "#r2r-sms-card{position:fixed;right:20px;bottom:20px;z-index:80;width:min(340px,calc(100vw - 32px));box-sizing:border-box;" +
+      "background:#241634;color:#fff;border:1px solid oklch(0.5 0.15 305 / 0.5);border-radius:18px;padding:20px;" +
+      "box-shadow:0 18px 50px rgba(10,4,18,.45);font-family:var(--font-ui,'Inter Tight',system-ui,sans-serif);animation:r2r-sms-in .35s ease both}" +
+      "#r2r-sms-card h2{font-family:var(--font-display,inherit);font-size:19px;line-height:1.25;font-weight:600;margin:0 28px 6px 0;color:#fff}" +
+      "#r2r-sms-card p{font-size:14px;line-height:1.5;margin:0 0 14px;color:oklch(0.86 0.03 300)}" +
+      ".r2r-sms-yes{border:0;border-radius:999px;background:oklch(0.54 0.17 305);color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1;padding:13px 20px;cursor:pointer}" +
+      ".r2r-sms-no{border:0;background:none;color:oklch(0.86 0.03 300);font-family:inherit;font-size:14px;padding:13px 14px;cursor:pointer}" +
+      ".r2r-sms-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}" +
+      "#r2r-sms-dialog{position:fixed;inset:0;z-index:200;background:rgba(15,7,25,.72);display:grid;place-items:center;padding:16px}" +
+      "#r2r-sms-box{position:relative;width:min(560px,100%);height:min(700px,calc(100vh - 32px));height:min(700px,calc(100dvh - 32px));background:#d2adf3;color:#1a1025;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}" +
+      "#r2r-sms-box .r2r-sms-bar{flex:none;height:48px}" +
+      "#r2r-sms-box iframe{flex:1;width:100%;border:0;background:#d2adf3}" +
+      "@keyframes r2r-sms-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
+      "@media (max-width:640px){#r2r-sms-card{right:16px;bottom:16px}}" +
+      "@media (prefers-reduced-motion:reduce){#r2r-sms-card{animation:none}}";
+    document.head.appendChild(s);
+  }
+
+  function button(cls, text, label, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = cls; b.textContent = text;
+    if (label) b.setAttribute("aria-label", label);
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function closeCard() {
+    var c = document.getElementById("r2r-sms-card");
+    if (c) c.remove();
+  }
+
+  window.r2rOpenSms = function (placement) {
+    if (document.getElementById("r2r-sms-dialog")) return;
+    styles(); closeCard(); remember();
+    track("sms_form_open", { placement: placement });
+    var back = document.activeElement, overflow = document.body.style.overflow;
+    var wrap = document.createElement("div"); wrap.id = "r2r-sms-dialog";
+    var box = document.createElement("div"); box.id = "r2r-sms-box";
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Sign up for text alerts");
+    function close() {
+      document.removeEventListener("keydown", onKey);
+      wrap.remove(); document.body.style.overflow = overflow;
+      if (back && back.isConnected && back.focus) back.focus();
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    var bar = document.createElement("div"); bar.className = "r2r-sms-bar";
+    var x = button("r2r-sms-x", "\u00d7", "Close", close);
+    bar.appendChild(x);
+    var f = document.createElement("iframe");
+    f.src = FORM; f.title = "Text alert sign-up form";
+    box.appendChild(bar); box.appendChild(f); wrap.appendChild(box);
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) close(); });
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    document.body.appendChild(wrap);
+    x.focus();
+  };
+
+  function showCard() {
+    styles(); remember();
+    track("sms_prompt_view", { page: location.pathname });
+    var c = document.createElement("aside"); c.id = "r2r-sms-card";
+    c.setAttribute("aria-label", "Text alerts");
+    var h = document.createElement("h2"); h.textContent = "Get a text when a dog needs help";
+    var p = document.createElement("p"); p.textContent = "Rescue news and urgent alerts. Reply STOP anytime.";
+    function dismiss() { track("sms_prompt_dismiss", {}); closeCard(); }
+    c.appendChild(button("r2r-sms-x", "\u00d7", "Close", dismiss));
+    c.appendChild(h); c.appendChild(p);
+    c.appendChild(button("r2r-sms-yes", "Sign me up", null, function () { window.r2rOpenSms("popup"); }));
+    c.appendChild(button("r2r-sms-no", "No thanks", null, dismiss));
+    document.body.appendChild(c);
+  }
+
+  // The deploy-time snapshot must not bake the card into the page.
+  if (!AUTO || navigator.webdriver === true || QUIET.test(location.pathname) || seen()) return;
+  function onScroll() {
+    var room = document.documentElement.scrollHeight - window.innerHeight;
+    if (room < 400 || window.scrollY / room < 0.5) return;
+    if (seen()) { window.removeEventListener("scroll", onScroll); return; }
+    // Wait if something else is open (a dog's profile, the menu) or being typed in.
+    if (document.body.style.overflow === "hidden") return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) return;
+    window.removeEventListener("scroll", onScroll);
+    showCard();
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+})();
