@@ -60,7 +60,14 @@ function NewsPage() {
     setNlFailed(!ok);
     if (!ok) return;
     setNlSubbed(true);
-    setNlEmail("");
+  };
+  // Once the email is saved, the same field asks for a first name (optional).
+  const [nlFirst, setNlFirst] = React.useState("");
+  const [nlThanked, setNlThanked] = React.useState(false);
+  const nlSaveName = (e) => {
+    e.preventDefault();
+    if (nlFirst.trim() && window.r2rSaveName) window.r2rSaveName(nlEmail.trim(), nlFirst.trim());
+    setNlThanked(true);
   };
   return (
     <>
@@ -139,23 +146,30 @@ function NewsPage() {
                 One letter a month. New arrivals, field updates, and the occasional happy-ending photo that'll ruin your workday in the best way.
               </p>
             </div>
-            <form onSubmit={nlSubmit} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <form onSubmit={nlSubbed ? nlSaveName : nlSubmit} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <BotcheckS />
               <input
-                type="email"
-                required
-                value={nlEmail}
-                onChange={(e) => setNlEmail(e.target.value)}
-                placeholder={nlSubbed ? "Subscribed ♡" : "your@email.com"}
+                key={nlSubbed ? "name" : "email"}
+                type={nlSubbed ? "text" : "email"}
+                required={!nlSubbed}
+                autoComplete={nlSubbed ? "given-name" : "email"}
+                maxLength={nlSubbed ? 40 : 254}
+                autoFocus={nlSubbed}
+                aria-label={nlSubbed ? "First name, optional" : "Email address"}
+                value={nlThanked ? "" : nlSubbed ? nlFirst : nlEmail}
+                onChange={(e) => nlSubbed ? setNlFirst(e.target.value) : setNlEmail(e.target.value)}
+                placeholder={nlThanked ? "Subscribed ♡" : nlSubbed ? "First name (optional)" : "your@email.com"}
                 className="input-dark"
                 style={{ flex: "1 1 200px", minWidth: 180 }}
-                disabled={nlSubbed}
+                disabled={nlThanked}
               />
-              <button type="submit" className="btn btn-accent" disabled={nlSending || nlSubbed}>
-                {nlSubbed ? "Subscribed" : nlSending ? "Sending..." : nlFailed ? "Try again" : "Subscribe"}
+              <button type="submit" className="btn btn-accent" disabled={nlSending || nlThanked}>
+                {nlThanked ? "Done" : nlSubbed ? (nlFirst.trim() ? "Save" : "Skip") : nlSending ? "Sending..." : nlFailed ? "Try again" : "Subscribe"}
               </button>
-              <p style={{ flex: "1 0 100%", margin: 0, fontSize: 13, lineHeight: 1.45, color: "var(--on-dark-2)" }}>
-                By signing up, you agree to get emails from Run 2 The Rescue about our dogs and ways to help. Unsubscribe anytime. <a href="/privacy" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy policy</a>
+              <p aria-live="polite" style={{ flex: "1 0 100%", margin: 0, fontSize: 13, lineHeight: 1.45, color: "var(--on-dark-2)" }}>
+                {nlThanked ? (nlFirst.trim() ? `Thank you, ${nlFirst.trim()}! You're on the list.` : "Thank you! You're on the list.")
+                  : nlSubbed ? "You're on the list. Add your first name so we can write to you by name."
+                  : <>By signing up, you agree to get emails from Run 2 The Rescue about our dogs and ways to help. Unsubscribe anytime. <a href="/privacy" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy policy</a></>}
               </p>
             </form>
           </div>
