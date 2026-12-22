@@ -56,6 +56,17 @@ function PrivacyPage() {
       ],
     },
   ];
+  // Links like /privacy#sms land before this page has drawn its sections, so
+  // go to the section once they exist.
+  React.useEffect(() => {
+    const go = () => {
+      const el = window.location.hash && document.getElementById(window.location.hash.slice(1));
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 130, behavior: "instant" });
+    };
+    go();
+    const t = setTimeout(go, 400); // again after fonts settle
+    return () => clearTimeout(t);
+  }, []);
   return (
     <>
       <header className="section-dark" style={{ padding: "100px 0 64px", position: "relative", overflow: "hidden" }}>
