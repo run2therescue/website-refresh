@@ -363,18 +363,29 @@ function LoveReveal() {
 /* One email box, nothing else. The email is saved the moment they press the
    button; only then do we offer texts, so nobody faces a row of empty fields.
    Name and phone live in Zeffy's own form, which records the SMS consent. */
+/* Email first and on its own. A first name is asked for only once the email is
+   saved, so nobody faces a stack of blank fields and skipping it loses nothing. */
 function HeroSignup() {
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState("email"); // email | invalid | sending | error | texts | done
+  const [name, setName] = useState("");
+  const [step, setStep] = useState("email"); // email | invalid | sending | error | name | done
+  const nameField = React.useRef(null);
+  useEffect(() => { if (step === "name" && nameField.current) nameField.current.focus({ preventScroll: true }); }, [step]);
   const submit = async (e) => {
     e.preventDefault();
     const value = email.trim();
     if (step === "sending") return;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(value)) { setStep("invalid"); return; }
     setStep("sending");
-    setStep(await subscribeEmail(value, "homepage_hero") ? "texts" : "error");
+    setStep(await subscribeEmail(value, "homepage_hero") ? "name" : "error");
   };
-  const saved = step === "texts" || step === "done";
+  const submitName = (e) => {
+    e.preventDefault();
+    // Already on the list, so don't make them wait for (or worry about) this.
+    if (name.trim() && window.r2rSaveName) window.r2rSaveName(email.trim(), name.trim());
+    setStep("done");
+  };
+  const saved = step === "name" || step === "done";
   return (
     <div className="hero-signup" aria-live="polite">
       <style>{`
@@ -395,10 +406,12 @@ function HeroSignup() {
         .hs-pill input::placeholder { color: rgba(255,255,255,0.8); opacity: 1; }
         .hs-pill input:-webkit-autofill { -webkit-text-fill-color: #fff; transition: background-color 99999s; }
         .hs-pill .btn { flex: none; height: 46px; padding-top: 0; padding-bottom: 0; }
-        .hs-pill .btn:focus-visible, .hs-yes:focus-visible, .hs-no:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .hs-pill .btn:focus-visible, .hs-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
         .hs-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--on-dark-2); }
         .hs-note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-        .hs-note a:hover { color: #fff; }
+        .hs-note a:hover, .hs-link:hover { color: #fff; }
+        .hs-link { padding: 4px 2px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
+        .hs-texts { font-size: 15px; color: var(--on-dark-2); padding: 8px 2px; }
         .hs-note[role="alert"] { color: #ffd1d1; font-weight: 600; }
         .hs-saved { display: flex; align-items: center; gap: 10px; }
         .hs-saved svg { flex: none; width: 24px; height: 24px; color: var(--purple-400); }
@@ -421,13 +434,19 @@ function HeroSignup() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10.5" strokeWidth="1.5" /><path d="M7.5 12.5l3 3 6-6.5" />
             </svg>
-            <span>{step === "texts" ? "You're on the list. Want urgent alerts by text too?" : "You're on the list. Thank you!"}</span>
+            <span>{step === "name" ? "You're on the list. What's your first name?" : name.trim() ? `Thank you, ${name.trim()}!` : "You're on the list. Thank you!"}</span>
           </div>
-          {step === "texts" && (
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button type="button" className="btn btn-accent hs-yes" onClick={() => { setStep("done"); window.r2rOpenSms && window.r2rOpenSms("homepage_hero"); }}>Yes, text me</button>
-              <button type="button" className="btn btn-outline-light hs-no" onClick={() => { setStep("done"); window.r2rSkipSms && window.r2rSkipSms(); }}>No thanks</button>
-            </div>
+          {step === "name" ? (
+            <form onSubmit={submitName}>
+              <div className="hs-pill">
+                <input ref={nameField} type="text" autoComplete="given-name" maxLength={40} placeholder="First name" aria-label="First name, optional"
+                  value={name} onChange={(e) => setName(e.target.value)} />
+                <button type="submit" className="btn btn-accent">Save</button>
+              </div>
+              <p className="hs-note">Optional, so we can write to you by name. <button type="button" className="hs-link" onClick={() => { setName(""); setStep("done"); }}>Skip</button></p>
+            </form>
+          ) : (
+            <button type="button" className="hs-link hs-texts" onClick={() => window.r2rOpenSms && window.r2rOpenSms("homepage_hero")}>Get urgent alerts by text too</button>
           )}
         </div>
       ) : (
