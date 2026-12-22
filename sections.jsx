@@ -525,12 +525,15 @@ function FinalCTA({ onDonate, onSubscribe }) {
   const [email, setEmail] = useState("");
   const [subbed, setSubbed] = useState(false);
   const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const submitNewsletter = async (e) => {
     e.preventDefault();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
     setSending(true);
-    await submitForm({ email: email, source: "Homepage final CTA" }, "Newsletter");
+    const ok = await subscribeEmail(email.trim(), "homepage_footer");
     setSending(false);
+    if (!ok) { setFailed(true); return; }
+    setFailed(false);
     setSubbed(true);
     setEmail("");
   };
@@ -577,7 +580,7 @@ function FinalCTA({ onDonate, onSubscribe }) {
                 color: "#fff", fontSize: 14, outline: "none",
               }}
             />
-            <button type="submit" className="btn btn-light" style={{ height: 46 }} disabled={sending || subbed}>{subbed ? "Subscribed" : sending ? "Sending..." : "Subscribe"}</button>
+            <button type="submit" className="btn btn-light" style={{ height: 46 }} disabled={sending || subbed}>{subbed ? "Subscribed" : sending ? "Sending..." : failed ? "Try again" : "Subscribe"}</button>
           </form>
         </div>
       </div>
