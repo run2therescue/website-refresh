@@ -48,12 +48,17 @@ function NewsPage() {
   const [nlEmail, setNlEmail] = React.useState("");
   const [nlSubbed, setNlSubbed] = React.useState(false);
   const [nlSending, setNlSending] = React.useState(false);
+  const [nlFailed, setNlFailed] = React.useState(false);
   const nlSubmit = async (e) => {
     e.preventDefault();
     if (!nlEmail) return;
     setNlSending(true);
-    await submitForm({ email: nlEmail, source: "News page" }, "Newsletter");
+    // Straight into Zeffy; if that fails, email info@ so no sign-up is lost.
+    let ok = !!(window.r2rSubscribe && await window.r2rSubscribe(nlEmail.trim(), "news_page"));
+    if (!ok) ok = (await submitForm({ email: nlEmail, source: "News page", note: "Not added to Zeffy automatically. Please add by hand." }, "Newsletter")).ok;
     setNlSending(false);
+    setNlFailed(!ok);
+    if (!ok) return;
     setNlSubbed(true);
     setNlEmail("");
   };
@@ -147,7 +152,7 @@ function NewsPage() {
                 disabled={nlSubbed}
               />
               <button type="submit" className="btn btn-accent" disabled={nlSending || nlSubbed}>
-                {nlSubbed ? "Subscribed" : nlSending ? "Sending..." : "Subscribe"}
+                {nlSubbed ? "Subscribed" : nlSending ? "Sending..." : nlFailed ? "Try again" : "Subscribe"}
               </button>
             </form>
           </div>
