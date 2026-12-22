@@ -77,7 +77,7 @@
       "#r2r-sms-box .r2r-sms-bar{flex:none;height:48px}" +
       "#r2r-sms-box iframe{flex:1;width:100%;border:0;background:#d2adf3}" +
       "#r2r-sms-box .r2r-sms-foot{flex:none;margin:0;padding:12px 20px 14px;text-align:center;font-family:var(--font-ui,'Inter Tight',system-ui,sans-serif);font-size:14px;line-height:1.4;border-top:1px solid rgba(26,16,37,.16)}" +
-      ".r2r-sms-done{display:block;min-height:40px;margin:0 auto 10px;padding:0 20px;border:1.5px solid rgba(66,43,91,.55);border-radius:999px;background:none;color:#422b5b;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s ease}.r2r-sms-done[hidden]{display:none}.r2r-sms-done:hover{background:rgba(255,255,255,.4)}.r2r-sms-done:focus-visible{outline:2px solid #1a1025;outline-offset:2px}" +
+      ".r2r-sms-note{display:block;margin:0 0 10px;font-size:13px;color:#1a1025;text-wrap:balance}.r2r-sms-done{display:block;min-height:40px;margin:0 auto 10px;padding:0 20px;border:1.5px solid rgba(66,43,91,.55);border-radius:999px;background:none;color:#422b5b;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s ease}.r2r-sms-done[hidden]{display:none}.r2r-sms-done:hover{background:rgba(255,255,255,.4)}.r2r-sms-done:focus-visible{outline:2px solid #1a1025;outline-offset:2px}" +
       "#r2r-sms-box .r2r-sms-foot a{color:#422b5b;font-weight:600;text-decoration:underline;text-underline-offset:3px}#r2r-sms-box .r2r-sms-foot a:hover{color:#1a1025}#r2r-sms-box .r2r-sms-foot a:focus-visible{outline:2px solid #1a1025;outline-offset:3px;border-radius:4px}" +
       "@keyframes r2r-sms-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
       // Phones: compact, since it stays until closed.
@@ -132,6 +132,11 @@
     var done = button("r2r-sms-done", "Signed up? Close this window", null, close);
     done.hidden = true;
     foot.insertBefore(done, a);
+    // Zeffy won't accept the form without its email box ticked, whatever the
+    // box's label says. Remove this note if that box is ever removed in Zeffy.
+    var note = document.createElement("span"); note.className = "r2r-sms-note";
+    note.textContent = "The email box has to stay ticked for the form to go through. You can unsubscribe from emails anytime.";
+    foot.insertBefore(note, done);
     function onBlur() { setTimeout(function () { if (document.activeElement === f) done.hidden = false; }, 0); }
     window.addEventListener("blur", onBlur);
     box.appendChild(bar); box.appendChild(f); box.appendChild(foot); wrap.appendChild(box);
