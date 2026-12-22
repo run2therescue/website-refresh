@@ -365,11 +365,12 @@ function LoveReveal() {
    Name and phone live in Zeffy's own form, which records the SMS consent. */
 function HeroSignup() {
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState("email"); // email | sending | error | texts | done
+  const [step, setStep] = useState("email"); // email | invalid | sending | error | texts | done
   const submit = async (e) => {
     e.preventDefault();
     const value = email.trim();
-    if (step === "sending" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) return;
+    if (step === "sending") return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(value)) { setStep("invalid"); return; }
     setStep("sending");
     setStep(await subscribeEmail(value, "homepage_hero") ? "texts" : "error");
   };
@@ -379,7 +380,7 @@ function HeroSignup() {
       <style>{`
         .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-bottom: 44px; }
         .hero-signup { max-width: 480px; min-height: 112px; }
-        .hs-title { display: block; margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.35; color: #fff; }
+        .hs-title { display: block; margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.35; color: #fff; text-wrap: balance; }
         /* Field and button share one pill, so it reads as a single step. */
         .hs-pill { display: flex; align-items: center; height: 56px; padding: 4px; border-radius: 999px;
           background: oklch(0.22 0.04 310 / 0.72); border: 1px solid rgba(255,255,255,0.5);
@@ -397,7 +398,7 @@ function HeroSignup() {
         .hs-saved { display: flex; align-items: center; gap: 10px; }
         .hs-saved svg { flex: none; width: 24px; height: 24px; color: var(--purple-400); }
         .hs-saved path { stroke-dasharray: 20; animation: hs-check .4s .1s ease-out both; }
-        .hs-step { animation: hs-in .35s cubic-bezier(.16,1,.3,1) both; }
+        .hs-step { animation: hs-in .35s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
         @keyframes hs-check { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
         @keyframes hs-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         /* Wide screens: sit beside the buttons, so it's on screen without scrolling. */
@@ -423,19 +424,22 @@ function HeroSignup() {
           )}
         </div>
       ) : (
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <Botcheck />
           <label htmlFor="hero-email" className="hs-title">Follow the rescues by email</label>
           <div className="hs-pill">
             <input id="hero-email" type="email" required autoComplete="email" placeholder="Email address"
-              value={email} onChange={(e) => setEmail(e.target.value)} />
+              value={email} aria-invalid={step === "invalid" || undefined} aria-describedby="hero-email-note"
+              onChange={(e) => { setEmail(e.target.value); if (step === "invalid" || step === "error") setStep("email"); }} />
             <button type="submit" className="btn btn-light" aria-disabled={step === "sending"}>
               {step === "sending" ? "Saving..." : "Sign up"}
             </button>
           </div>
-          {step === "error"
-            ? <p className="hs-note" role="alert">That didn't go through. Please try again.</p>
-            : <p className="hs-note">Rescue stories and urgent alerts. Unsubscribe anytime.</p>}
+          {step === "invalid" || step === "error"
+            ? <p id="hero-email-note" className="hs-note" role="alert">{step === "invalid"
+                ? "This email address doesn't look right. Check it and try again."
+                : "We couldn't save your email. Check your connection and try again."}</p>
+            : <p id="hero-email-note" className="hs-note">Rescue stories and urgent alerts. Unsubscribe anytime.</p>}
         </form>
       )}
     </div>
