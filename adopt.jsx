@@ -629,9 +629,6 @@ function DogCard({ dog, fav, onFav, onOpen }) {
 /* ---- Profile modal ----------------------------------------------------- */
 function ProfileModal({ dog, fav, onFav, onClose }) {
   const [photoIdx, setPhotoIdx] = uS(0);
-  const [step, setStep] = uS("profile"); // profile | form | sent
-  const [form, setForm] = uS({ name: "", email: "", phone: "", home: "house", why: "" });
-
   uE(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -639,34 +636,6 @@ function ProfileModal({ dog, fav, onFav, onClose }) {
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, []);
 
-  const [sending, setSending] = uS(false);
-  const [sendFailed, setSendFailed] = uS(false);
-  const submit = async (e) => {
-    e.preventDefault();
-    setSending(true);
-    setSendFailed(false);
-    const result = await submitForm(
-      {
-        dog_name: dog.name,
-        dog_id: dog.id || "",
-        applicant_name: form.name,
-        email: form.email,
-        phone: form.phone,
-        home: form.home,
-        why: form.why,
-      },
-      "Adoption Application"
-    );
-    setSending(false);
-    // Previously this always advanced to "sent" regardless of the result, so a
-    // dropped connection or a Web3Forms outage showed "Application received!"
-    // to someone whose application never arrived anywhere — worse than losing
-    // them at the form, because neither they nor R2TR would ever know. Now a
-    // real failure surfaces inline with a retry, matching how the Share Your
-    // Story form already handles this.
-    if (result.ok) setStep("sent");
-    else setSendFailed(true);
-  };
   const gallery = dog.gallery.length ? dog.gallery : [dog.img];
 
   return (
@@ -686,7 +655,6 @@ function ProfileModal({ dog, fav, onFav, onClose }) {
           )}
         </div>
         <div className="body">
-          {step === "profile" && (
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
                 <h2 className="display" style={{ fontSize: 36, margin: 0, color: "var(--ink)" }}>{dog.name}</h2>
@@ -737,90 +705,24 @@ function ProfileModal({ dog, fav, onFav, onClose }) {
               )}
 
               <div style={{ marginTop: "auto", display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <button className="btn btn-accent" style={{ flex: 1, justifyContent: "center" }} onClick={() => { if (window.track) window.track("adopt_application_start", { dog: dog.name }); setStep("form"); }}>
+                {/* The application is Shelterluv's own form, on /adopt/apply (Apply.html). */}
+                <a className="btn btn-accent" style={{ flex: 1, justifyContent: "center" }} href={`/adopt/apply?dog=${encodeURIComponent(dog.name)}`}
+                  onClick={() => { if (window.track) window.track("adopt_application_start", { dog: dog.name }); }}>
                   Apply to adopt {dog.name}
-                </button>
+                </a>
                 <button className="btn btn-outline-dark" style={{ borderColor: "var(--line-light)", color: "var(--ink-2)" }} onClick={onClose}>Close</button>
               </div>
             </>
-          )}
-
-          {step === "form" && (
-            <form onSubmit={submit}>
-              <BotcheckS />
-              <button type="button" onClick={() => setStep("profile")} style={{ fontSize: 13, color: "var(--purple-600)", marginBottom: 16, display: "flex", alignItems: "center", gap: 6 }}>← Back to {dog.name}'s profile</button>
-              <h2 className="display" style={{ fontSize: 28, margin: "0 0 6px", color: "var(--ink)" }}>Apply to adopt {dog.name}</h2>
-              <p style={{ margin: "0 0 20px", color: "var(--ink-2)", fontSize: 13 }}>We'll review your application within 48 hours. No obligation, this just starts the conversation.</p>
-
-              <FormField label="Full name" required value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
-              <FormField label="Email" type="email" required value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
-              <FormField label="Phone" type="tel" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
-
-              <label style={formLabelStyle}>Home type</label>
-              <div className="segmented" style={{ background: "var(--lav-100)", borderRadius: 10, padding: 3, display: "flex", marginBottom: 16 }}>
-                {[["house", "House"], ["apt", "Apartment"], ["other", "Other"]].map(([v, l]) => (
-                  <button key={v} type="button" aria-pressed={form.home === v} onClick={() => setForm({ ...form, home: v })}
-                    style={{ flex: 1, padding: "9px 8px", borderRadius: 7, fontSize: 13, background: form.home === v ? "#fff" : "transparent", color: form.home === v ? "var(--ink)" : "var(--ink-2)", boxShadow: form.home === v ? "var(--shadow-sm)" : "none" }}>{l}</button>
-                ))}
-              </div>
-
-              <FormField label={`Tell us why ${dog.name} would be a great fit`} textarea value={form.why} onChange={(v) => setForm({ ...form, why: v })} />
-
-              {sendFailed && (
-                <p role="alert" style={{ margin: "0 0 12px", padding: "10px 14px", background: "oklch(0.96 0.03 25)", color: "oklch(0.4 0.15 25)", borderRadius: 10, fontSize: 13, lineHeight: 1.5 }}>
-                  Something went wrong sending this — your application was not received. Please try again, or email us directly at info@run2therescue.org.
-                </p>
-              )}
-              <button type="submit" className="btn btn-accent" style={{ width: "100%", justifyContent: "center", marginTop: 8 }} disabled={sending}>{sending ? "Sending..." : "Submit application →"}</button>
-            </form>
-          )}
-
-          {step === "sent" && (
-            <div style={{ textAlign: "center", margin: "auto 0", padding: "20px 0" }}>
-              <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--purple-soft)", display: "grid", placeItems: "center", margin: "0 auto 20px", fontSize: 28, color: "var(--purple-700)" }}>♥</div>
-              <h2 className="display" style={{ fontSize: 30, margin: "0 0 10px", color: "var(--ink)" }}>Application received!</h2>
-              <p style={{ color: "var(--ink-2)", fontSize: 15, margin: "0 0 24px", lineHeight: 1.6 }}>
-                Thank you for opening your heart to {dog.name}. Our adoption team will reach out within 48 hours.
-              </p>
-              <button className="btn btn-accent" onClick={onClose}>Continue browsing</button>
-            </div>
-          )}
         </div>
       </div>
     </div>
   );
 }
 
-const formLabelStyle = {
-  display: "block", fontFamily: "var(--font-mono)", fontSize: 10,
-  letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--ink-3)",
-  marginBottom: 6, fontWeight: 600,
-};
-
-function FormField({ label, required, type = "text", textarea, value, onChange }) {
-  return (
-    <div style={{ marginBottom: 14 }}>
-      <label style={formLabelStyle}>{label}{required && <span style={{ color: "var(--purple-600)" }}> *</span>}</label>
-      {textarea ? (
-        <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} style={inputStyle} />
-      ) : (
-        <input type={type} required={required} value={value} onChange={(e) => onChange(e.target.value)} style={inputStyle} />
-      )}
-    </div>
-  );
-}
-const inputStyle = {
-  width: "100%", padding: "11px 14px",
-  background: "var(--lav-100)", border: "1px solid transparent",
-  borderRadius: 10, fontSize: 14, color: "var(--ink)", fontFamily: "var(--font-ui)",
-  outline: "none", resize: "vertical",
-  transition: "border-color .2s, background .2s",
-};
-
 /* ---- Adoption process -------------------------------------------------- */
 function AdoptProcess() {
   const steps = [
-    { n: "01", t: "Apply", d: "Fill out the application on any dog's profile. Takes 5 minutes." },
+    { n: "01", t: "Apply", d: "Open any dog's profile and fill out the application. Takes about 10 minutes." },
     { n: "02", t: "Meet", d: "We schedule a video meet and greet with your potential match." },
     { n: "03", t: "Home check", d: "A few photos or a short video of your space, so we can confirm a safe environment." },
     { n: "04", t: "Welcome home", d: "Sign the adoption agreement, pay the fee, and bring them home. Lifetime support included." },
