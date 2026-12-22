@@ -111,6 +111,32 @@
     } catch (_) { /* swallow — never break the page */ }
   }, true);
 
+  // ---- Photo safety net ------------------------------------------------------
+  // Dog and campaign photos go through Vercel's image resizer (/_vercel/image).
+  // If it refuses a photo (e.g. the plan's monthly resize allowance is used up),
+  // load the original image instead, so no visitor ever sees a broken photo.
+  // Error events don't bubble, so listen in the capture phase on the document.
+  function photoFallback(img) {
+    try {
+      if (!img || img.tagName !== "IMG" || img.dataset.r2rFallback) return;
+      var m = /\/_vercel\/image\?url=([^&]+)/.exec(img.getAttribute("src") || "");
+      if (!m) return;
+      img.dataset.r2rFallback = "1";
+      img.removeAttribute("srcset");
+      img.src = decodeURIComponent(m[1]);
+    } catch (_) { /* never break the page */ }
+  }
+  document.addEventListener("error", function (e) { photoFallback(e.target); }, true);
+  // Photos already in the page's HTML can fail before this script runs.
+  function sweepPhotos() {
+    var imgs = document.images;
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete && imgs[i].naturalWidth === 0) photoFallback(imgs[i]);
+    }
+  }
+  if (document.readyState === "complete") sweepPhotos();
+  else window.addEventListener("load", sweepPhotos);
+
   // ---- Site-wide campaign bar ------------------------------------------------
   // analytics.js is the only script every page already loads, so the campaign
   // bar rides along here instead of being pasted into ten HTML files.
