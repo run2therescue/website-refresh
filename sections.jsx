@@ -535,7 +535,14 @@ function FinalCTA({ onDonate, onSubscribe }) {
     if (!ok) { setFailed(true); return; }
     setFailed(false);
     setSubbed(true);
-    setEmail("");
+  };
+  // Once the email is saved, the same field asks for a first name (optional).
+  const [first, setFirst] = useState("");
+  const [thanked, setThanked] = useState(false);
+  const saveName = (e) => {
+    e.preventDefault();
+    if (first.trim() && window.r2rSaveName) window.r2rSaveName(email.trim(), first.trim());
+    setThanked(true);
   };
   return (
     <section id="contact" style={{
@@ -568,23 +575,27 @@ function FinalCTA({ onDonate, onSubscribe }) {
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.82)" }}>Get rescue updates and survivor stories in your inbox.</div>
           </div>
           <div>
-          <form className="cta-form" onSubmit={submitNewsletter}
+          <form className="cta-form" onSubmit={subbed ? saveName : submitNewsletter}
             style={{ display: "flex", gap: 8 }}>
             <Botcheck />
             <input
-              type="email" className="cta-email"
-              placeholder={subbed ? "Subscribed ♡" : "Email address"}
-              value={email} onChange={e => setEmail(e.target.value)}
+              key={subbed ? "name" : "email"} type={subbed ? "text" : "email"} className="cta-email"
+              autoComplete={subbed ? "given-name" : "email"} maxLength={subbed ? 40 : 254} autoFocus={subbed} disabled={thanked}
+              aria-label={subbed ? "First name, optional" : "Email address"}
+              placeholder={thanked ? "Subscribed ♡" : subbed ? "First name (optional)" : "Email address"}
+              value={thanked ? "" : subbed ? first : email} onChange={e => subbed ? setFirst(e.target.value) : setEmail(e.target.value)}
               style={{
                 flex: 1, padding: "14px 18px", borderRadius: 999,
                 border: "1px solid rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.12)",
                 color: "#fff", fontSize: 14, outline: "none",
               }}
             />
-            <button type="submit" className="btn btn-light" style={{ height: 46, justifyContent: "center" }} disabled={sending || subbed}>{subbed ? "Subscribed" : sending ? "Sending..." : failed ? "Try again" : "Subscribe"}</button>
+            <button type="submit" className="btn btn-light" style={{ height: 46, justifyContent: "center" }} disabled={sending || thanked}>{thanked ? "Done" : subbed ? (first.trim() ? "Save" : "Skip") : sending ? "Sending..." : failed ? "Try again" : "Subscribe"}</button>
           </form>
-          <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.45, color: "rgba(255,255,255,0.9)" }}>
-            By signing up, you agree to get emails from Run 2 The Rescue about our dogs and ways to help. Unsubscribe anytime. <a href="/privacy" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy policy</a>
+          <p aria-live="polite" style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.45, color: "rgba(255,255,255,0.9)" }}>
+            {thanked ? (first.trim() ? `Thank you, ${first.trim()}! You're on the list.` : "Thank you! You're on the list.")
+              : subbed ? "You're on the list. Add your first name so we can write to you by name."
+              : <>By signing up, you agree to get emails from Run 2 The Rescue about our dogs and ways to help. Unsubscribe anytime. <a href="/privacy" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy policy</a></>}
           </p>
           </div>
         </div>
