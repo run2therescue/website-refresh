@@ -45,6 +45,14 @@ async function submitForm(fields, formName) {
   }
 }
 
+/* Newsletter sign-up: straight into Zeffy (signup.js -> /api/subscribe). If that
+   fails, email the address to info@ as before, so no sign-up is ever lost. */
+async function subscribeEmail(email, placement) {
+  if (window.r2rSubscribe && await window.r2rSubscribe(email, placement)) return true;
+  const r = await submitForm({ email: email, source: placement, note: "Not added to Zeffy automatically. Please add by hand." }, "Newsletter");
+  return !!r.ok;
+}
+
 /* Image dictionary. Real R2R photography where available, Unsplash stock fallback elsewhere. */
 const IMG = {
   hero: "assets/survivors-hero-crop.webp",
@@ -352,6 +360,88 @@ function LoveReveal() {
   );
 }
 
+/* One email box, nothing else. The email is saved the moment they press the
+   button; only then do we offer texts, so nobody faces a row of empty fields.
+   Name and phone live in Zeffy's own form, which records the SMS consent. */
+function HeroSignup() {
+  const [email, setEmail] = useState("");
+  const [step, setStep] = useState("email"); // email | sending | error | texts | done
+  const submit = async (e) => {
+    e.preventDefault();
+    const value = email.trim();
+    if (step === "sending" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) return;
+    setStep("sending");
+    setStep(await subscribeEmail(value, "homepage_hero") ? "texts" : "error");
+  };
+  const saved = step === "texts" || step === "done";
+  return (
+    <div className="hero-signup" aria-live="polite">
+      <style>{`
+        .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-bottom: 44px; }
+        .hero-signup { max-width: 480px; min-height: 112px; }
+        .hs-title { display: block; margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.35; color: #fff; }
+        /* Field and button share one pill, so it reads as a single step. */
+        .hs-pill { display: flex; align-items: center; height: 56px; padding: 4px; border-radius: 999px;
+          background: oklch(0.22 0.04 310 / 0.72); border: 1px solid rgba(255,255,255,0.5);
+          transition: border-color .15s ease, box-shadow .15s ease; }
+        .hs-pill:hover { border-color: rgba(255,255,255,0.75); }
+        .hs-pill:focus-within { border-color: var(--purple-400); box-shadow: 0 0 0 3px oklch(0.72 0.14 305 / 0.4); }
+        .hs-pill input { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 8px 0 20px; border: 0; outline: 0;
+          background: transparent; color: #fff; font: inherit; font-size: 16px; }
+        .hs-pill input::placeholder { color: rgba(255,255,255,0.8); opacity: 1; }
+        .hs-pill input:-webkit-autofill { -webkit-text-fill-color: #fff; transition: background-color 99999s; }
+        .hs-pill .btn { flex: none; height: 46px; padding-top: 0; padding-bottom: 0; }
+        .hs-pill .btn:focus-visible, .hs-yes:focus-visible, .hs-no:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .hs-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--on-dark-2); }
+        .hs-note[role="alert"] { color: #ffd1d1; font-weight: 600; }
+        .hs-saved { display: flex; align-items: center; gap: 10px; }
+        .hs-saved svg { flex: none; width: 24px; height: 24px; color: var(--purple-400); }
+        .hs-saved path { stroke-dasharray: 20; animation: hs-check .4s .1s ease-out both; }
+        .hs-step { animation: hs-in .35s cubic-bezier(.16,1,.3,1) both; }
+        @keyframes hs-check { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+        @keyframes hs-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        /* Wide screens: sit beside the buttons, so it's on screen without scrolling. */
+        @media (min-width: 960px) {
+          .hero-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: end; gap: 48px; }
+          .hero-actions .hero-signup { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) { .hs-step, .hs-saved path { animation: none; } .hs-pill { transition: none; } }
+      `}</style>
+      {saved ? (
+        <div className="hs-step" key={step}>
+          <div className="hs-title hs-saved">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.5" strokeWidth="1.5" /><path d="M7.5 12.5l3 3 6-6.5" />
+            </svg>
+            <span>{step === "texts" ? "You're on the list. Want urgent alerts by text too?" : "You're on the list. Thank you!"}</span>
+          </div>
+          {step === "texts" && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button type="button" className="btn btn-accent hs-yes" onClick={() => { setStep("done"); window.r2rOpenSms && window.r2rOpenSms("homepage_hero"); }}>Yes, text me</button>
+              <button type="button" className="btn btn-outline-light hs-no" onClick={() => { setStep("done"); window.r2rSkipSms && window.r2rSkipSms(); }}>No thanks</button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <form onSubmit={submit}>
+          <Botcheck />
+          <label htmlFor="hero-email" className="hs-title">Follow the rescues by email</label>
+          <div className="hs-pill">
+            <input id="hero-email" type="email" required autoComplete="email" placeholder="Email address"
+              value={email} onChange={(e) => setEmail(e.target.value)} />
+            <button type="submit" className="btn btn-light" aria-disabled={step === "sending"}>
+              {step === "sending" ? "Saving..." : "Sign up"}
+            </button>
+          </div>
+          {step === "error"
+            ? <p className="hs-note" role="alert">That didn't go through. Please try again.</p>
+            : <p className="hs-note">Rescue stories and urgent alerts. Unsubscribe anytime.</p>}
+        </form>
+      )}
+    </div>
+  );
+}
+
 function HeroCentered({ onDonate }) {
   return (
     <header style={{ position: "relative", paddingTop: 32, paddingBottom: 56, overflow: "hidden" }}>
@@ -374,15 +464,20 @@ function HeroCentered({ onDonate }) {
         }}>
           Give Hope.<br />Change a Life.<br />Heal with <LoveReveal />
         </h1>
+        <div className="hero-actions">
+        <div>
         <p style={{
           maxWidth: 460, margin: "0 0 28px", fontSize: 17, lineHeight: 1.5,
           color: "var(--on-dark-2)",
         }}>
           Rescuing dogs from the dog meat trade in East Asia and giving them a second chance at life.
         </p>
-        <div style={{ display: "flex", gap: 12, justifyContent: "flex-start", flexWrap: "wrap", marginBottom: 48 }}>
+        <div style={{ display: "flex", gap: 12, justifyContent: "flex-start", flexWrap: "wrap" }}>
           <a href="#survivors" className="btn btn-accent">Meet Our Survivors</a>
           <Magnetic><button className="btn btn-outline-light" onClick={onDonate}>Donate Now</button></Magnetic>
+        </div>
+        </div>
+        <HeroSignup />
         </div>
 
         <div className="stat-row" style={{
