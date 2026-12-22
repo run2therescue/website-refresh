@@ -378,9 +378,12 @@ function HeroSignup() {
   return (
     <div className="hero-signup" aria-live="polite">
       <style>{`
-        .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-bottom: 44px; }
+        /* One main action (email), with Donate beside it. Adopt is in the menu and just below. */
+        .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-bottom: 44px; }
+        .ha-intro { max-width: 460px; margin: 0; font-size: 17px; line-height: 1.5; color: var(--on-dark-2); }
+        .ha-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
         .hero-signup { max-width: 480px; min-height: 112px; }
-        .hs-title { display: block; margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.35; color: #fff; text-wrap: balance; }
+        .hs-title { display: block; margin: 0 0 10px; font-size: 16px; font-weight: 600; line-height: 1.35; color: #fff; text-wrap: balance; }
         /* Field and button share one pill, so it reads as a single step. */
         .hs-pill { display: flex; align-items: center; height: 56px; padding: 4px; border-radius: 999px;
           background: oklch(0.22 0.04 310 / 0.72); border: 1px solid rgba(255,255,255,0.5);
@@ -394,6 +397,8 @@ function HeroSignup() {
         .hs-pill .btn { flex: none; height: 46px; padding-top: 0; padding-bottom: 0; }
         .hs-pill .btn:focus-visible, .hs-yes:focus-visible, .hs-no:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
         .hs-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--on-dark-2); }
+        .hs-note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+        .hs-note a:hover { color: #fff; }
         .hs-note[role="alert"] { color: #ffd1d1; font-weight: 600; }
         .hs-saved { display: flex; align-items: center; gap: 10px; }
         .hs-saved svg { flex: none; width: 24px; height: 24px; color: var(--purple-400); }
@@ -401,10 +406,12 @@ function HeroSignup() {
         .hs-step { animation: hs-in .35s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
         @keyframes hs-check { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
         @keyframes hs-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-        /* Wide screens: sit beside the buttons, so it's on screen without scrolling. */
-        @media (min-width: 960px) {
-          .hero-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: end; gap: 48px; }
-          .hero-actions .hero-signup { width: 100%; }
+        /* Wider screens: Donate sits beside the field. */
+        @media (min-width: 720px) {
+          .hero-actions { grid-template-columns: minmax(0, 480px) auto; justify-content: start; gap: 24px 16px; }
+          .ha-intro { grid-column: 1 / -1; }
+          /* Offset by the sign-up's label, so Donate lines up with its field. */
+          .ha-buttons { margin-top: 32px; height: 56px; align-items: center; align-self: start; }
         }
         @media (prefers-reduced-motion: reduce) { .hs-step, .hs-saved path { animation: none; } .hs-pill { transition: none; } }
       `}</style>
@@ -426,12 +433,12 @@ function HeroSignup() {
       ) : (
         <form onSubmit={submit} noValidate>
           <Botcheck />
-          <label htmlFor="hero-email" className="hs-title">Follow the rescues by email</label>
+          <label htmlFor="hero-email" className="hs-title">Get rescue news by email</label>
           <div className="hs-pill">
             <input id="hero-email" type="email" required autoComplete="email" placeholder="Email address"
               value={email} aria-invalid={step === "invalid" || undefined} aria-describedby="hero-email-note"
               onChange={(e) => { setEmail(e.target.value); if (step === "invalid" || step === "error") setStep("email"); }} />
-            <button type="submit" className="btn btn-light" aria-disabled={step === "sending"}>
+            <button type="submit" className="btn btn-accent" aria-disabled={step === "sending"}>
               {step === "sending" ? "Saving..." : "Sign up"}
             </button>
           </div>
@@ -439,7 +446,7 @@ function HeroSignup() {
             ? <p id="hero-email-note" className="hs-note" role="alert">{step === "invalid"
                 ? "This email address doesn't look right. Check it and try again."
                 : "We couldn't save your email. Check your connection and try again."}</p>
-            : <p id="hero-email-note" className="hs-note">Rescue stories and urgent alerts. Unsubscribe anytime.</p>}
+            : <p id="hero-email-note" className="hs-note">By signing up, you agree to get emails from Run 2 The Rescue about our dogs and ways to help. Unsubscribe anytime. <a href="/privacy">Privacy policy</a></p>}
         </form>
       )}
     </div>
@@ -448,7 +455,7 @@ function HeroSignup() {
 
 function HeroCentered({ onDonate }) {
   return (
-    <header style={{ position: "relative", paddingTop: 32, paddingBottom: 56, overflow: "hidden" }}>
+    <header style={{ position: "relative", paddingTop: 28, paddingBottom: 56, overflow: "hidden" }}>
       <HeroVideoBG />
       <Paw className="paw-dark" style={{ top: 120, left: "6%", width: 56, height: 56, color: "#fff", opacity: 0.18 }} />
       <Paw className="paw-dark" style={{ top: 280, right: "8%", width: 64, height: 64, color: "#fff", opacity: 0.18 }} />
@@ -456,12 +463,12 @@ function HeroCentered({ onDonate }) {
       <Paw className="paw-dark" style={{ bottom: 40, right: "14%", width: 40, height: 40, color: "#fff", opacity: 0.18 }} />
 
       <div className="wrap" style={{ textAlign: "left", position: "relative", zIndex: 1 }}>
-        <div className="eyebrow" style={{ marginBottom: 32 }}>
+        <div className="eyebrow" style={{ marginBottom: 20 }}>
           <span style={{ color: "var(--purple-400)" }}><PawGlyph /></span>
           Run · Rescue · Repeat
         </div>
         <h1 className="display" style={{
-          fontSize: "clamp(48px, 7.5vw, 104px)",
+          fontSize: "clamp(48px, min(7.5vw, 11vh), 104px)", // vh: keeps the sign-up on screen on short laptops
           margin: "0 0 20px",
           maxWidth: "13ch",
           color: "#fff",
@@ -469,19 +476,13 @@ function HeroCentered({ onDonate }) {
           Give Hope.<br />Change a Life.<br />Heal with <LoveReveal />
         </h1>
         <div className="hero-actions">
-        <div>
-        <p style={{
-          maxWidth: 460, margin: "0 0 28px", fontSize: 17, lineHeight: 1.5,
-          color: "var(--on-dark-2)",
-        }}>
+        <p className="ha-intro">
           Rescuing dogs from the dog meat trade in East Asia and giving them a second chance at life.
         </p>
-        <div style={{ display: "flex", gap: 12, justifyContent: "flex-start", flexWrap: "wrap" }}>
-          <a href="#survivors" className="btn btn-accent">Meet Our Survivors</a>
+        <HeroSignup />
+        <div className="ha-buttons">
           <Magnetic><button className="btn btn-outline-light" onClick={onDonate}>Donate Now</button></Magnetic>
         </div>
-        </div>
-        <HeroSignup />
         </div>
 
         <div className="stat-row" style={{
