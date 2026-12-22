@@ -60,6 +60,10 @@ module.exports = async (req, res) => {
     const shellRes = await fetch(`${origin}/Adopt.html`);
     if (!shellRes.ok) throw new Error("HTTP " + shellRes.status);
     shell = await shellRes.text();
+    // Adopt.html uses relative paths ("shared.jsx", "styles.css"). Served from
+    // /adopt/<slug> those resolve under /adopt/ and 404, leaving a blank page.
+    // This base makes them load from the root, and keeps "#directory" on /adopt.
+    shell = shell.replace("<head>", '<head>\n<base href="/adopt" />');
   } catch (e) {
     res.statusCode = 302;
     res.setHeader("Location", "/adopt");
