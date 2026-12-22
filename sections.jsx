@@ -567,6 +567,7 @@ function FinalCTA({ onDonate, onSubscribe }) {
             <div style={{ fontFamily: "var(--font-display)", fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8, fontWeight: 600 }}>Stay Connected</div>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.82)" }}>Get rescue updates and survivor stories in your inbox.</div>
           </div>
+          <div>
           <form className="cta-form" onSubmit={submitNewsletter}
             style={{ display: "flex", gap: 8 }}>
             <Botcheck />
@@ -580,8 +581,12 @@ function FinalCTA({ onDonate, onSubscribe }) {
                 color: "#fff", fontSize: 14, outline: "none",
               }}
             />
-            <button type="submit" className="btn btn-light" style={{ height: 46 }} disabled={sending || subbed}>{subbed ? "Subscribed" : sending ? "Sending..." : failed ? "Try again" : "Subscribe"}</button>
+            <button type="submit" className="btn btn-light" style={{ height: 46, justifyContent: "center" }} disabled={sending || subbed}>{subbed ? "Subscribed" : sending ? "Sending..." : failed ? "Try again" : "Subscribe"}</button>
           </form>
+          <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.45, color: "rgba(255,255,255,0.9)" }}>
+            By signing up, you agree to get emails from Run 2 The Rescue about our dogs and ways to help. Unsubscribe anytime. <a href="/privacy" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy policy</a>
+          </p>
+          </div>
         </div>
       </div>
     </section>
