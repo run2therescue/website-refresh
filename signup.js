@@ -48,7 +48,7 @@
     s.textContent =
       "#r2r-sms-card{position:fixed;right:20px;bottom:20px;z-index:80;width:min(340px,calc(100vw - 32px));box-sizing:border-box;" +
       "background:#241634;color:#fff;border:1px solid oklch(0.5 0.15 305 / 0.5);border-radius:18px;padding:20px;" +
-      "box-shadow:0 2px 6px rgba(10,4,18,.25),0 20px 50px -12px rgba(10,4,18,.55);font-family:var(--font-ui,'Inter Tight',system-ui,sans-serif);animation:r2r-sms-in .5s cubic-bezier(.16,1,.3,1) both}" +
+      "box-shadow:0 2px 6px rgba(10,4,18,.25),0 20px 50px -12px rgba(10,4,18,.55);font-family:var(--font-ui,'Inter Tight',system-ui,sans-serif);animation:r2r-sms-in .5s cubic-bezier(0.2,0.8,0.3,1) both}" +
       "#r2r-sms-card .r2r-sms-top{display:flex;align-items:center;gap:14px;margin:0 28px 12px 0}" +
       "#r2r-sms-card img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 22%;box-shadow:0 0 0 2px #241634,0 0 0 4px oklch(0.72 0.14 305)}" +
       "#r2r-sms-card h2{font-family:var(--font-display,inherit);font-size:20px;line-height:1.2;letter-spacing:-.01em;font-weight:600;margin:0;color:#fff;text-wrap:balance}" +
@@ -60,7 +60,7 @@
       ".r2r-sms-yes:active,.r2r-sms-no:active{transform:scale(.97)}" +
       ".r2r-sms-yes:focus-visible,.r2r-sms-no:focus-visible,.r2r-sms-x:focus-visible{outline:2px solid currentColor;outline-offset:2px}" +
       "#r2r-sms-dialog{position:fixed;inset:0;z-index:200;background:rgba(15,7,25,.72);display:grid;place-items:center;padding:16px}" +
-      "#r2r-sms-box{animation:r2r-sms-in .35s cubic-bezier(.16,1,.3,1) both;position:relative;width:min(560px,100%);height:min(700px,calc(100vh - 32px));height:min(700px,calc(100dvh - 32px));background:#d2adf3;color:#1a1025;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}" +
+      "#r2r-sms-box{animation:r2r-sms-in .35s cubic-bezier(0.2,0.8,0.3,1) both;position:relative;width:min(560px,100%);height:min(700px,calc(100vh - 32px));height:min(700px,calc(100dvh - 32px));background:#d2adf3;color:#1a1025;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}" +
       "#r2r-sms-box .r2r-sms-bar{flex:none;height:48px}" +
       "#r2r-sms-box iframe{flex:1;width:100%;border:0;background:#d2adf3}" +
       "@keyframes r2r-sms-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
