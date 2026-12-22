@@ -154,6 +154,9 @@ function NewsPage() {
               <button type="submit" className="btn btn-accent" disabled={nlSending || nlSubbed}>
                 {nlSubbed ? "Subscribed" : nlSending ? "Sending..." : nlFailed ? "Try again" : "Subscribe"}
               </button>
+              <p style={{ flex: "1 0 100%", margin: 0, fontSize: 13, lineHeight: 1.45, color: "var(--on-dark-2)" }}>
+                By signing up, you agree to get emails from Run 2 The Rescue about our dogs and ways to help. Unsubscribe anytime. <a href="/privacy" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy policy</a>
+              </p>
             </form>
           </div>
         </div>
