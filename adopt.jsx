@@ -29,6 +29,7 @@ function mapAnimal(a) {
   const photos = (a.photos && a.photos.length) ? a.photos : (a.cover ? [a.cover] : []);
   return {
     id: a.id,
+    applyId: a.applyId || "",
     name: a.name,
     breed: a.breed || "Mixed breed",
     sex: a.sex || "",
@@ -706,7 +707,7 @@ function ProfileModal({ dog, fav, onFav, onClose }) {
 
               <div style={{ marginTop: "auto", display: "flex", gap: 10, flexWrap: "wrap" }}>
                 {/* The application is Shelterluv's own form, on /adopt/apply (Apply.html). */}
-                <a className="btn btn-accent" style={{ flex: 1, justifyContent: "center" }} href={`/adopt/apply?dog=${encodeURIComponent(dog.name)}`}
+                <a className="btn btn-accent" style={{ flex: 1, justifyContent: "center" }} href={`/adopt/apply?dog=${encodeURIComponent(dog.name)}${dog.applyId ? "&id=" + dog.applyId : ""}`}
                   onClick={() => { if (window.track) window.track("adopt_application_start", { dog: dog.name }); }}>
                   Apply to adopt {dog.name}
                 </a>
